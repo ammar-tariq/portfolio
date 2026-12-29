@@ -7,6 +7,7 @@ import { publicProjects } from "@/lib/project-helpers";
 import { homeSectionById, type HomeSectionId } from "@/lib/home-sections";
 import { siteOrigin } from "@/lib/env";
 import { hiringFaq } from "@/lib/faq";
+import { clientOffer } from "@/data/client-offer";
 
 export function siteUrlFrom(content: SiteContent) {
   return siteOrigin(content.profile.website);
@@ -263,7 +264,7 @@ export function servicesPageJsonLd(content: SiteContent) {
         "@id": `${siteUrl}/services#webpage`,
         url: `${siteUrl}/services`,
         name: `Services — ${content.profile.name}`,
-        description: `Software engineering services from ${content.profile.name}: React Native, React, Node.js, TypeScript, and AI integrations. Based in ${content.profile.location}. ${content.profile.availability}.`,
+        description: `${clientOffer.pitch} ${content.profile.name} is based in ${content.profile.location}. ${clientOffer.availability}.`,
         isPartOf: { "@id": `${siteUrl}/#website` },
         about: { "@id": `${siteUrl}/#person` },
         mainEntity: { "@id": `${siteUrl}/#services` },

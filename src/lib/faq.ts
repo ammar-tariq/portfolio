@@ -1,9 +1,10 @@
 import type { Profile } from "@/types/content";
+import { clientOffer } from "@/data/client-offer";
 
 export type FaqItem = { question: string; answer: string };
 
-export function hiringFaq(profile: Pick<Profile, "name" | "firstName" | "title" | "location" | "availability">): FaqItem[] {
-  const { name, firstName, title, location, availability } = profile;
+export function hiringFaq(profile: Pick<Profile, "name" | "firstName" | "title" | "location">): FaqItem[] {
+  const { name, firstName, title, location } = profile;
   return [
     {
       question: `What does ${name} specialize in?`,
@@ -11,11 +12,11 @@ export function hiringFaq(profile: Pick<Profile, "name" | "firstName" | "title" 
     },
     {
       question: `Does ${firstName} work remotely?`,
-      answer: `Yes. ${name} is based in ${location} and available for full-time remote work worldwide. Remote availability is not a claim of an office or residence outside Pakistan.`,
+      answer: `Yes. ${name} is based in ${location} and works with clients worldwide. Remote availability is not a claim of an office or residence outside Pakistan.`,
     },
     {
       question: `Is ${firstName} available for freelance projects?`,
-      answer: `Yes. Freelance and project-based work is open worldwide. Current availability: ${availability}.`,
+      answer: `Yes. ${clientOffer.pitch} Projects start with a free call, and the services page lists what each one covers.`,
     },
     {
       question: `What technologies does ${firstName} use?`,
@@ -35,7 +36,7 @@ export function hiringFaq(profile: Pick<Profile, "name" | "firstName" | "title" 
     },
     {
       question: `Where is ${firstName} based?`,
-      answer: `${location}. On-site work in Pakistan is possible. International on-site roles only make sense when the employer provides relocation or visa support. This site does not claim work authorization outside Pakistan.`,
+      answer: `${location}. Client work is remote.`,
     },
   ];
 }

@@ -23,7 +23,7 @@ function joinedLabel(iso: string) {
 }
 
 export function CursorUsage({ profile }: { profile: CursorProfile | null }) {
-  if (!profile) return null;
+  if (!profile || (profile.agents === 0 && profile.tokens === 0)) return null;
   const stats = [
     { label: "Agents", value: String(profile.agents) },
     { label: "Current streak", value: `${profile.currentStreak}d` },

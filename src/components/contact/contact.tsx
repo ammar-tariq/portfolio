@@ -10,6 +10,7 @@ import { dossierEntry } from "@/lib/dossier";
 import { Reveal } from "@/components/ui/reveal";
 import { eventForContactChannel, trackEvent } from "@/lib/analytics-events";
 import { hiringFaq } from "@/lib/faq";
+import { clientOffer } from "@/data/client-offer";
 
 function hostLabel(url: string) {
   return url.replace(/^https?:\/\//, "").replace(/\/$/, "");
@@ -21,9 +22,9 @@ export function Contact() {
   const entry = dossierEntry("contact");
   const [copied, setCopied] = useState(false);
   const channels = [
+    { id: "calendly", label: "Calendly", value: clientOffer.callLabel, href: social.calendly, icon: Calendar },
     { id: "email", label: "Email", value: profile.email, href: `mailto:${profile.email}`, icon: Mail },
     { id: "whatsapp", label: "WhatsApp", value: hostLabel(social.whatsapp), href: social.whatsapp, icon: WhatsAppIcon },
-    { id: "calendly", label: "Calendly", value: hostLabel(social.calendly), href: social.calendly, icon: Calendar },
     { id: "upwork", label: "Upwork", value: hostLabel(social.upwork), href: social.upwork, icon: UpworkIcon },
     { id: "linkedin", label: "LinkedIn", value: hostLabel(social.linkedin), href: social.linkedin, icon: LinkedInIcon },
     { id: "github", label: "GitHub", value: hostLabel(social.github), href: social.github, icon: GitHubIcon },
@@ -52,19 +53,19 @@ export function Contact() {
           <Reveal>
           <div className="axis-main">
             <h2 className="max-w-[16ch] text-[clamp(2rem,4.2vw,3.6rem)] leading-[1.02] font-medium tracking-[-0.035em]">
-              Have a difficult engineering problem?
+              Need an app built, or one fixed?
             </h2>
-            <p className="mt-5 text-lg text-muted">Let&apos;s build it.</p>
+            <p className="mt-5 text-lg text-muted">Tell me what your business does and what the app should do. The first call is free.</p>
             <p className="meta-label mt-6">
               {profile.location}
               <span className="mx-2">·</span>
-              {profile.availability}
+              {clientOffer.availability}
             </p>
             <p className="mt-4 max-w-xl text-sm text-muted">
               <Link href="/services" className="link-underline text-fg">
                 Services
               </Link>{" "}
-              covers React Native, React, Node.js, and AI work, with the projects behind each.
+              lists what you can hire me for, with the projects behind it.
             </p>
           </div>
           </Reveal>

@@ -3,10 +3,11 @@
 import { useRef } from "react";
 import Link from "next/link";
 import { motion, useReducedMotion, useScroll, useTransform } from "motion/react";
-import { ArrowUpRight, Code, FileText, Mail, MapPin, Radio, Timer } from "lucide-react";
+import { ArrowUpRight, Calendar, Code, MapPin, Radio, Timer } from "lucide-react";
 import { useContent } from "@/components/providers/content-provider";
 import { Container } from "@/components/ui/section";
 import { RemoteImage } from "@/components/ui/remote-image";
+import { clientOffer } from "@/data/client-offer";
 import { dossierEntry } from "@/lib/dossier";
 import { featuredProjects } from "@/lib/project-helpers";
 import { coverImage } from "@/lib/project-media";
@@ -14,7 +15,7 @@ import { handleHomeSectionClick } from "@/lib/section-nav";
 import { trackEvent } from "@/lib/analytics-events";
 
 export function Hero() {
-  const { profile, projects } = useContent();
+  const { profile, projects, social } = useContent();
   const marker = dossierEntry("hero");
   const sectionRef = useRef<HTMLElement>(null);
   const reduced = useReducedMotion();
@@ -52,30 +53,32 @@ export function Hero() {
                   <Code className="h-3.5 w-3.5 text-accent" aria-hidden />
                   {profile.title}
                 </p>
-                <p className="settle settle-4 mt-5 max-w-md text-base leading-relaxed text-muted md:text-lg">
-                  {profile.headline}
+                <p className="settle settle-4 mt-5 max-w-lg text-xl leading-snug tracking-tight text-fg md:text-2xl">
+                  {clientOffer.pitch}
+                </p>
+                <p className="settle settle-4 mt-3 max-w-md text-base leading-relaxed text-muted">
+                  {clientOffer.support}
                 </p>
                 <div className="settle settle-5 mt-7 flex flex-wrap gap-x-6 gap-y-3">
+                  <a
+                    href={social.calendly}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    data-cursor="external"
+                    className="ctrl text-accent"
+                    onClick={() => trackEvent("hire_me_click", { method: "hero" })}
+                  >
+                    <Calendar className="h-3.5 w-3.5" aria-hidden />
+                    {clientOffer.callLabel}
+                  </a>
+                  <Link href="/services" className="ctrl">
+                    Services
+                    <ArrowUpRight className="h-3.5 w-3.5" aria-hidden />
+                  </Link>
                   <Link href="/portfolio" scroll={false} className="ctrl" onClick={(event) => handleHomeSectionClick(event, "/portfolio")}>
                     Portfolio
                     <ArrowUpRight className="h-3.5 w-3.5" aria-hidden />
                   </Link>
-                  <Link
-                    href="/contact"
-                    scroll={false}
-                    className="ctrl"
-                    onClick={(event) => {
-                      trackEvent("hire_me_click", { method: "hero" });
-                      handleHomeSectionClick(event, "/contact");
-                    }}
-                  >
-                    <Mail className="h-3.5 w-3.5" aria-hidden />
-                    Contact
-                  </Link>
-                  <a href={profile.resumeUrl} className="ctrl" onClick={() => trackEvent("resume_click", { method: "hero" })}>
-                    <FileText className="h-3.5 w-3.5" aria-hidden />
-                    Resume
-                  </a>
                 </div>
               </div>
               {frames.length ? (
@@ -109,7 +112,7 @@ export function Hero() {
             <dl className="settle settle-5 mt-10 grid gap-x-8 gap-y-5 border-t border-line pt-6 sm:grid-cols-2 lg:grid-cols-4">
               <Meta icon={MapPin} term="Location" value={profile.location} />
               <Meta icon={Timer} term="Practice" value={`${profile.yearsExperience}+ years`} />
-              <Meta icon={Radio} term="Availability" value={profile.availability} />
+              <Meta icon={Radio} term="Availability" value={clientOffer.availability} />
               <div className="min-w-0">
                 <dt className="meta-label inline-flex items-center gap-1.5">
                   <ArrowUpRight className="h-3 w-3 text-accent" aria-hidden />
