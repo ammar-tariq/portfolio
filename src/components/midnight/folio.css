@@ -141,8 +141,8 @@
   font-weight: 500;
 }
 .folio-body .folio-button {
-  color: white;
-  background: #2457df;
+  color: var(--on-button, white);
+  background: var(--button, #2457df);
   border-radius: 999px;
   padding: 14px 23px;
   font-size: 15px;
@@ -158,7 +158,7 @@
   height: 17px;
 }
 .folio-body .folio-button:hover {
-  background: #194acf;
+  background: var(--button-hover, #194acf);
   text-decoration: none;
 }
 .folio-body :is(.steps, .evidence) {
@@ -232,7 +232,7 @@
 }
 .folio-footer {
   background:
-    radial-gradient(ellipse at top right, light-dark(#c2d9ff, #132e68), transparent 63%), var(--panel);
+    radial-gradient(ellipse at top right, var(--footer-glow, light-dark(#c2d9ff, #132e68)), transparent 63%), var(--panel);
   padding-top: var(--space);
 }
 .closing,
@@ -286,7 +286,7 @@
 }
 .blueprint {
   padding: 30px 20px;
-  background: radial-gradient(ellipse at top, #1f4086, #0d1730);
+  background: radial-gradient(ellipse at top, var(--plan-top, #1f4086), #0d1730);
   border-radius: 18px;
   color: #e0eaff;
   text-align: center;
@@ -305,14 +305,14 @@
   display: grid;
   place-items: center;
   position: relative;
-  border: 1px solid #85b4fd70;
+  border: 1px solid var(--plan-line, #85b4fd70);
   background: #0e1a35;
   border-radius: 10px;
 }
 .blueprint .blueprint-api {
   width: 100%;
   margin: 28px auto;
-  background: #2857bf;
+  background: var(--plan-api, #2857bf);
 }
 .blueprint .blueprint-store {
   min-width: 45%;
@@ -324,7 +324,7 @@
   position: absolute;
   height: 28px;
   top: 100%;
-  background: #88bbff;
+  background: var(--plan-line, #88bbff);
 }
 @media (max-width: 800px) {
   .folio-section,
@@ -783,9 +783,9 @@
   text-decoration: none;
 }
 .intent-tabs a[aria-current] {
-  background: #2457df;
-  border-color: #2457df;
-  color: white;
+  background: var(--button, #2457df);
+  border-color: var(--button, #2457df);
+  color: var(--on-button, white);
 }
 .extras {
   display: grid;

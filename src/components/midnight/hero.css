@@ -94,9 +94,9 @@
   z-index: -1;
   inset: 0;
   background:
-    radial-gradient(ellipse 39% 61% at 77% 51%, #12297f52, transparent 85%),
-    radial-gradient(ellipse 32% 48% at 84% 49%, #5e29d129, transparent 76%),
-    radial-gradient(ellipse 79% 24% at 73% 105%, #2757ee67, transparent 86%);
+    radial-gradient(ellipse 39% 61% at 77% 51%, var(--glow-a, #12297f52), transparent 85%),
+    radial-gradient(ellipse 32% 48% at 84% 49%, var(--glow-b, #5e29d129), transparent 76%),
+    radial-gradient(ellipse 79% 24% at 73% 105%, var(--glow-c, #2757ee67), transparent 86%);
   pointer-events: none;
 }
 .midnight header {
@@ -143,7 +143,7 @@
   left: 0;
   transform-origin: left;
   transform: scaleX(0);
-  background: linear-gradient(90deg, #62f4ff, #7898ff, #b98fff);
+  background: var(--nav-line, linear-gradient(90deg, #62f4ff, #7898ff, #b98fff));
 }
 .midnight nav a:is(:hover, [aria-current="page"]):before {
   transform: scaleX(1);
@@ -170,7 +170,7 @@
   color: #0a1324;
 }
 .midnight .at-pill.at-primary {
-  color: white;
+  color: var(--on-button, white);
   background: linear-gradient(110deg, #ffffff0d, #ffffff00 62%, #acdaff33), var(--accent);
   box-shadow:
     inset 0 0 0 1px #ffffff30,
@@ -261,7 +261,7 @@
   margin: clamp(14px, 1.9cqw, 22px) 0 10px;
 }
 .midnight .at-hero h1 span {
-  color: #83acff;
+  color: var(--title-dot, #83acff);
 }
 .midnight .at-hero h2 {
   font-size: clamp(19px, 2.65cqw, 30px);
@@ -315,7 +315,7 @@
   height: 14%;
   z-index: 1;
   overflow: hidden;
-  background: radial-gradient(ellipse 51% 79% at 71% 130%, #6d89ff72, transparent);
+  background: radial-gradient(ellipse 51% 79% at 71% 130%, var(--glow-c, #6d89ff72), transparent);
 }
 .midnight .at-horizon:before {
   content: "";
@@ -324,7 +324,7 @@
   left: 0;
   width: 100%;
   height: 1px;
-  background: linear-gradient(100deg, #ffffff1a 5%, #446cef99 34%, #9ed9ff, #a5b4ff 72%, #3469e333);
+  background: linear-gradient(100deg, #ffffff1a 5%, var(--edge-a, #446cef99) 34%, var(--edge-b, #9ed9ff), var(--edge-c, #a5b4ff) 72%, var(--glow-c, #3469e333));
 }
 .midnight .at-horizon:after {
   content: "";
@@ -334,7 +334,7 @@
   width: 46%;
   left: 44%;
   border-radius: 50%;
-  background: radial-gradient(ellipse, #8ed8ffcc 2%, #3686ff78 18%, #2757ff38 44%, transparent 72%);
+  background: radial-gradient(ellipse, var(--edge-b, #8ed8ffcc) 2%, var(--edge-a, #3686ff78) 18%, var(--glow-b, #2757ff38) 44%, transparent 72%);
   filter: blur(7px);
 }
 .midnight .at-pause {
@@ -915,8 +915,8 @@
   }
   .midnight .at-atmosphere {
     background:
-      radial-gradient(ellipse 64% 40% at 54% 79%, #222e9261, transparent 85%),
-      radial-gradient(ellipse 90% 16% at 67% 105%, #254ee567, transparent 86%);
+      radial-gradient(ellipse 64% 40% at 54% 79%, var(--glow-a, #222e9261), transparent 85%),
+      radial-gradient(ellipse 90% 16% at 67% 105%, var(--glow-c, #254ee567), transparent 86%);
   }
   .midnight .at-pause {
     right: var(--pad);
@@ -1166,7 +1166,7 @@
 .midnight .at-detail .at-row[aria-current="true"] {
   color: var(--ice);
   padding-left: 9px;
-  box-shadow: inset 2px 0 #83acff;
+  box-shadow: inset 2px 0 var(--title-dot, #83acff);
 }
 .midnight .at-contours {
   mask:

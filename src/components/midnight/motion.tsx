@@ -11,6 +11,8 @@ import {
 } from "react";
 import { Pause, Play } from "lucide-react";
 import type { mountMidnight } from "./sculpture";
+import { useAppTheme } from "./app-theme";
+import { sculptureStops } from "@/data/app-themes";
 
 const MotionContext = createContext(false);
 const preference = "(prefers-reduced-motion: reduce)";
@@ -62,6 +64,8 @@ export function Sculpture() {
   const canvas = useRef<HTMLCanvasElement>(null);
   const art = useRef<ReturnType<typeof mountMidnight> | null>(null);
   const active = useContext(MotionContext);
+  const { app } = useAppTheme();
+  useEffect(() => art.current?.setColors(sculptureStops(app)), [app]);
   useEffect(() => {
     if (!active) {
       art.current?.setPaused(true);

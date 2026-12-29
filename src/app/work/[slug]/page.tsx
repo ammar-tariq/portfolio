@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { SiteShell } from "@/components/providers/site-shell";
 import { AdminViewerProvider } from "@/components/providers/admin-viewer";
+import { appTheme } from "@/data/app-themes";
 import { SectionNav } from "@/components/midnight/section-nav";
 import { AppPreview, showcaseThemes } from "@/components/midnight/phones";
 import { Actions, Architecture, Intro, Section, Team } from "@/components/midnight/shared";
@@ -53,6 +54,7 @@ export default async function CaseStudy({ params }: Props) {
   return (
     <SiteShell
       content={content}
+      app={p.slug}
       intro={
         <Intro
           back
@@ -250,7 +252,7 @@ export default async function CaseStudy({ params }: Props) {
       {related.length > 0 && (
         <Section id="related" label="More work" title="Related projects">
           {related.map((other) => (
-            <Link className="folio-row" key={other.slug} href={"/work/" + other.slug}>
+            <Link className="folio-row" key={other.slug} {...appTheme(other.slug)} href={"/work/" + other.slug}>
               <strong>{other.title} <Up /></strong>
               <span>{other.tagline}</span>
             </Link>

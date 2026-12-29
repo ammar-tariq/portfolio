@@ -4,7 +4,7 @@ export function mountMidnight(canvas: HTMLCanvasElement, initialPause: boolean) 
   let paused = initialPause,
     stopped = false;
   const context = canvas.getContext("2d", { alpha: true });
-  if (!context) return { setPaused() {}, pulse() {}, destroy() {} };
+  if (!context) return { setPaused() {}, pulse() {}, setColors() {}, destroy() {} };
   const ctx = context;
   const glow = document.createElement("canvas"),
     gctx = glow.getContext("2d");
@@ -56,13 +56,33 @@ export function mountMidnight(canvas: HTMLCanvasElement, initialPause: boolean) 
     [192, 131, 255],
     [81, 191, 255],
   ];
-  const pigments = Array.from({ length: maxStrands }, (_, i) => {
-    const c = (i / maxStrands) * (stops.length - 1),
-      k = Math.floor(c),
-      lerp = c - k;
-    const rgb = stops[k].map((v, j) => Math.round(v * (1 - lerp) + stops[k + 1][j] * lerp));
-    return "rgb(" + rgb.join(",") + ")";
-  });
+  const mix = (from: number[], to: number[], t: number) => from.map((v, j) => v * (1 - t) + to[j] * t);
+  const strands = (colors: number[][]) =>
+    Array.from({ length: maxStrands }, (_, i) => {
+      const c = (i / maxStrands) * (colors.length - 1),
+        k = Math.floor(c);
+      return mix(colors[k], colors[k + 1], c - k);
+    });
+  const css = (c: number[]) => "rgb(" + c.map(Math.round).join(",") + ")";
+  let shown = strands(stops),
+    target = shown;
+  let pigments = shown.map(css);
+  // Ease towards new colours in step with the rest of the page.
+  function blend(dt: number) {
+    if (shown === target) return;
+    const t = 1 - Math.exp(-dt * 6);
+    shown = shown.map((c, i) => mix(c, target[i], t));
+    if (shown.every((c, i) => c.every((v, j) => Math.abs(v - target[i][j]) < 1.5))) shown = target;
+    pigments = shown.map(css);
+  }
+  function setColors(colors: number[][] = stops) {
+    if (stopped) return;
+    target = strands(colors);
+    if (enabled()) return;
+    shown = target;
+    pigments = shown.map(css);
+    paint();
+  }
 
   function size() {
     if (stopped) return;
@@ -232,6 +252,7 @@ export function mountMidnight(canvas: HTMLCanvasElement, initialPause: boolean) 
     last = ms;
 
     elapsed += dt;
+    blend(dt);
     spin += kick * dt * 1.4;
     kick *= Math.exp(-dt * 2.4);
     const step = Math.min(dt, 0.032);
@@ -285,6 +306,7 @@ export function mountMidnight(canvas: HTMLCanvasElement, initialPause: boolean) 
   return {
     setPaused,
     pulse,
+    setColors,
     destroy() {
       stopped = true;
       sync();

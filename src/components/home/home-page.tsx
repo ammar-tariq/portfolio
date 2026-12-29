@@ -6,6 +6,7 @@ import { JsonLd } from "@/components/seo/json-ld";
 import { homeGraphJsonLd, routeMetadata } from "@/lib/seo";
 import { getSiteContent } from "@/lib/content";
 import { Portrait, Section } from "@/components/midnight/shared";
+import { appTheme } from "@/data/app-themes";
 import { showcaseThemes } from "@/components/midnight/phones";
 import { publicProjects } from "@/lib/project-helpers";
 import { Offers, Questions } from "./offers";
@@ -50,7 +51,7 @@ export async function HomePage() {
           .filter((p) => !showcaseThemes[p.slug])
           .slice(0, 3)
           .map((p) => (
-            <Link key={p.slug} href={"/work/" + p.slug} className="folio-row">
+            <Link key={p.slug} href={"/work/" + p.slug} className="folio-row" {...appTheme(p.slug)}>
               <strong>{p.title} <Up /></strong>
               <span>{p.tagline}</span>
             </Link>

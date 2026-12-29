@@ -7,6 +7,7 @@ import { publicProjects } from "../src/lib/project-helpers";
 import { staticContent } from "../src/lib/static-content";
 import { llmsText, llmsFullText } from "../src/lib/llm-text";
 import { projectJsonLd } from "../src/lib/seo";
+import { appTheme, appThemes, sculptureStops } from "../src/data/app-themes";
 import { resumeDocumentHtml } from "../src/lib/resume-templates/render";
 import type { JobApplication } from "../src/types/application";
 import mongoose from "mongoose";
@@ -209,4 +210,13 @@ test("stored visits keep campaign, source and location and drop everything else"
   assert.equal(saved[2].source, "chatgpt");
   assert.equal(saved[2].referrer, "chatgpt.com");
   assert.doesNotMatch(JSON.stringify(saved), /person@|private|8\.8\.8\.8/);
+});
+test("every listed app has its own colours and an unknown one keeps the default", () => {
+  for (const project of publicProjects(staticContent().projects)) {
+    assert.ok(appThemes[project.slug], project.slug);
+    for (const stop of sculptureStops(project.slug)!)
+      assert.ok(stop.every((v) => Number.isInteger(v) && v >= 0 && v <= 255));
+  }
+  assert.deepEqual(appTheme("new-app"), {});
+  assert.equal(sculptureStops("new-app"), undefined);
 });

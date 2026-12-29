@@ -3,6 +3,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 import { AppPreview, showcaseThemes } from "@/components/midnight/phones";
+import { appTheme } from "@/data/app-themes";
 import type { Project, Industry } from "@/types/content";
 
 type Entry = Pick<
@@ -67,7 +68,7 @@ export function WorkDirectory({ projects, industries }: { projects: Entry[]; ind
       </p>
       <div className="project-grid">
         {ordered.map((p) => (
-          <article key={p.slug} data-preview={Boolean(showcaseThemes[p.slug])}>
+          <article key={p.slug} {...appTheme(p.slug)} data-preview={Boolean(showcaseThemes[p.slug])}>
             {showcaseThemes[p.slug] && (
               <div className="midnight card-preview">
                 <AppPreview slug={p.slug} title={p.title} />

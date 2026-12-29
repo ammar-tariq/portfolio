@@ -3,6 +3,7 @@ import { useEffect, useState, useRef } from "react";
 import Link from "next/link";
 import { ArrowRight, ArrowUpRight } from "lucide-react";
 import { useAnimation } from "./motion";
+import { Sprinkles, useAppTheme } from "./app-theme";
 import { PhonePair, screenImage } from "./phones";
 
 export type Slide = { slug: string; title: string; copy: string; theme: string };
@@ -11,6 +12,7 @@ export function Spotlight({ slides, technical = false }: { slides: Slide[]; tech
   const [index, setIndex] = useState(0);
   const [direction, setDirection] = useState(0);
   const active = useAnimation();
+  const { setApp } = useAppTheme();
   const phone = useRef<HTMLSpanElement>(null);
   // Fetch the other screens once the page has settled so a switch shows them at once.
   useEffect(() => {
@@ -26,7 +28,10 @@ export function Spotlight({ slides, technical = false }: { slides: Slide[]; tech
   const split = item.title === "SoundSeen" ? 5 : item.title.lastIndexOf(" ") + 1;
   function advance(step: number) {
     setDirection(step);
-    setIndex((current) => (current + slides.length + step) % slides.length);
+    const next = (index + slides.length + step) % slides.length;
+    setIndex(next);
+    // The whole page takes on the colours of the app in view.
+    setApp(slides[next].slug);
   }
   function reset() {
     phone.current?.style.removeProperty("--rx");
@@ -78,6 +83,7 @@ export function Spotlight({ slides, technical = false }: { slides: Slide[]; tech
       </div>
       <div className="at-window">
         <div className="at-contours" aria-hidden />
+        {direction !== 0 && <Sprinkles key={item.slug} />}
         <Link
           className="at-phones"
           aria-label={"Explore " + item.title}

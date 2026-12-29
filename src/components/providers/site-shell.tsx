@@ -9,8 +9,11 @@ import { Spotlight } from "@/components/midnight/spotlight";
 import { ThemeToggle } from "@/components/nav/theme-toggle";
 import { publicProjects } from "@/lib/project-helpers";
 import type { SiteContent } from "@/types/content";
+import { Folio, Sprinkles } from "@/components/midnight/app-theme";
+import { appThemes } from "@/data/app-themes";
 import "@/components/midnight/hero.css";
 import "@/components/midnight/folio.css";
+import "@/components/midnight/app-theme.css";
 
 const screens = [
   {
@@ -35,11 +38,14 @@ export function SiteShell({
   content,
   intro,
   feature,
+  app,
   children,
 }: {
   content: SiteContent;
   intro: ReactNode;
   feature?: "home" | "engineering";
+  /** Project slug whose colours the page takes. */
+  app?: string;
   children: ReactNode;
 }) {
   const { profile, social, commands } = content;
@@ -58,7 +64,7 @@ export function SiteShell({
       : [];
   });
   return (
-    <div className="folio">
+    <Folio key={app} app={app}>
       <a href="#main" className="folio-skip">
         Skip to main content
       </a>
@@ -71,6 +77,7 @@ export function SiteShell({
           showcase={feature && <Spotlight slides={slides} technical={feature === "engineering"} />}
         >
           <div className="at-atmosphere" aria-hidden />
+          {app && appThemes[app] && <Sprinkles />}
           <div id="main" tabIndex={-1}>
             {intro}
           </div>
@@ -128,6 +135,6 @@ export function SiteShell({
         </div>
       </footer>
       <CommandPalette commands={commands} />
-    </div>
+    </Folio>
   );
 }
