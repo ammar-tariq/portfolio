@@ -1,3 +1,4 @@
+import { TiltShine } from "@/components/ui/tilt-shine";
 import { RemoteImage } from "@/components/ui/remote-image";
 
 /** Projects with cleared local screens, and the colour each one uses. */
@@ -28,9 +29,17 @@ export const hasPreview = (slug: string, screens: string[] = []) =>
  * Decorative app preview for a card or a case study. The text beside it names the project.
  * Store images often include their own phone and headline, so those stand as posters, not in a device.
  */
-export function AppPreview({ slug, title, screens = [] }: { slug: string; title: string; screens?: string[] }) {
+export function AppPreview({
+  slug,
+  title,
+  screens = [],
+}: {
+  slug: string;
+  title: string;
+  screens?: string[];
+}) {
   return (
-    <div className="at-project app-preview" data-project={showcaseThemes[slug]} aria-hidden>
+    <TiltShine className="at-project app-preview" data-project={showcaseThemes[slug]} aria-hidden>
       <div className="at-contours" />
       <span className="at-stack">
         {showcaseThemes[slug] ? (
@@ -45,6 +54,6 @@ export function AppPreview({ slug, title, screens = [] }: { slug: string; title:
           ))
         )}
       </span>
-    </div>
+    </TiltShine>
   );
 }

@@ -70,9 +70,9 @@ export function WorkDirectory({ projects, industries }: { projects: Entry[]; ind
         {ordered.map((p) => (
           <article key={p.slug} {...appTheme(p.slug)} data-preview={hasPreview(p.slug, p.screens)}>
             {hasPreview(p.slug, p.screens) && (
-              <div className="midnight card-preview">
+              <Link className="midnight card-preview" href={"/work/" + p.slug} tabIndex={-1} aria-hidden>
                 <AppPreview slug={p.slug} title={p.title} screens={p.screens} />
-              </div>
+              </Link>
             )}
             <span className="folio-label">
               {industries

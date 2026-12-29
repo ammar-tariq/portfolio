@@ -146,14 +146,8 @@
   aspect-ratio: 0.52;
 }
 [data-app] .app-preview:not([data-project]) {
-  --wash: light-dark(
-    oklch(0.8 calc(0.11 * var(--c)) var(--h)),
-    oklch(0.4 calc(0.12 * var(--c)) var(--h))
-  );
-  --edge: light-dark(
-    oklch(0.93 calc(0.04 * var(--c)) var(--h)),
-    oklch(0.28 calc(0.07 * var(--c)) var(--h))
-  );
+  --wash: light-dark(oklch(0.8 calc(0.11 * var(--c)) var(--h)), oklch(0.4 calc(0.12 * var(--c)) var(--h)));
+  --edge: light-dark(oklch(0.93 calc(0.04 * var(--c)) var(--h)), oklch(0.28 calc(0.07 * var(--c)) var(--h)));
 }
 .folio-copy .folio-row[data-thumb="true"] {
   grid-template-columns: 62px 1fr;
@@ -170,4 +164,77 @@
   overflow: hidden;
   border-radius: 9px;
   box-shadow: 0 0 0 1px var(--stroke);
+}
+
+/* Screenshots tilt towards the pointer, with a glow under it and one sweep of light. */
+.app-preview.tilt-shine {
+  perspective: 900px;
+}
+.folio .midnight .app-preview .at-stack {
+  /* Case study pages have no sculpture, so their still-motion rule would hold this flat. */
+  transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+  transition: transform 0.35s cubic-bezier(0.16, 0.8, 0.24, 1);
+}
+.midnight.card-preview {
+  display: block;
+}
+.shot-strip .shot-frame {
+  position: relative;
+  transform: perspective(700px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+  transition:
+    transform 0.35s cubic-bezier(0.16, 0.8, 0.24, 1),
+    box-shadow 0.35s;
+}
+:is(.shot-frame, .at-poster, .row-thumb):before,
+:is(.shot-frame, .at-poster, .app-preview .at-screen):after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+}
+:is(.shot-frame, .at-poster, .row-thumb):before {
+  background: linear-gradient(115deg, transparent 34%, #ffffff70 50%, transparent 65%);
+  transform: translateX(-140%);
+}
+:is(.shot-frame, .at-poster, .app-preview .at-screen):after {
+  background: radial-gradient(circle at var(--px, 50%) var(--py, 20%), #ffffff4d, transparent 55%);
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+.row-thumb {
+  transition: transform 0.35s cubic-bezier(0.16, 0.8, 0.24, 1);
+}
+@keyframes shot-shine {
+  from {
+    transform: translateX(-140%);
+  }
+  to {
+    transform: translateX(140%);
+  }
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .shot-strip .tilt-shine:hover .shot-frame {
+    transform: perspective(700px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) scale(1.04);
+    box-shadow: 0 22px 34px -18px #0a1c46a6;
+  }
+  .shot-strip > li:hover {
+    position: relative;
+    z-index: 1;
+  }
+  .tilt-shine:hover :is(.shot-frame, .at-poster, .at-screen):after {
+    opacity: 1;
+  }
+  .tilt-shine:hover .shot-frame:before,
+  .folio .app-preview.tilt-shine:hover :is(.at-front, .at-rear) :is(.at-poster, .at-screen):before,
+  .midnight .at-phones:hover :is(.at-front, .at-rear) .at-screen:before,
+  .folio-row:hover .row-thumb:before {
+    animation: shot-shine 0.95s ease-out both;
+  }
+  .folio .app-preview.tilt-shine:hover .at-rear :is(.at-poster, .at-screen):before {
+    animation-delay: 0.14s;
+  }
+  .folio-row:hover .row-thumb {
+    transform: perspective(300px) rotateY(-12deg) rotateX(5deg) scale(1.07);
+  }
 }

@@ -2,6 +2,7 @@
 
 import { useState, type ReactNode } from "react";
 import { Apple, Clapperboard, Images, Smartphone } from "lucide-react";
+import { TiltShine } from "@/components/ui/tilt-shine";
 import { RemoteImage } from "@/components/ui/remote-image";
 import { MediaDownloadAllButton, MediaDownloadButton } from "@/components/ui/media-download";
 import type { Project, ProjectScreenshot } from "@/types/content";
@@ -75,20 +76,22 @@ function ScreenshotGrid({
     <ul className="shot-strip mt-5">
       {screenshots.map((shot, index) => (
         <li key={shot.src}>
-          <figure className="shot-frame bg-bg-elevated">
-            <ShotImage shot={shot}>
-              <MediaDownloadButton
-                src={shot.src}
-                name={shotDownloadName(project, platform, index, shot)}
-                className="absolute top-2 right-2 z-10"
-              />
-            </ShotImage>
-            {shot.caption ? (
-              <figcaption className="border-t border-line px-3 py-2 text-center text-xs text-muted">
-                {shot.caption}
-              </figcaption>
-            ) : null}
-          </figure>
+          <TiltShine>
+            <figure className="shot-frame bg-bg-elevated">
+              <ShotImage shot={shot}>
+                <MediaDownloadButton
+                  src={shot.src}
+                  name={shotDownloadName(project, platform, index, shot)}
+                  className="absolute top-2 right-2 z-10"
+                />
+              </ShotImage>
+              {shot.caption ? (
+                <figcaption className="border-t border-line px-3 py-2 text-center text-xs text-muted">
+                  {shot.caption}
+                </figcaption>
+              ) : null}
+            </figure>
+          </TiltShine>
         </li>
       ))}
     </ul>
