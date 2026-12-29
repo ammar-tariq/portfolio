@@ -1,7 +1,7 @@
 import { Up } from "@/components/midnight/up";
 import Link from "next/link";
 import { SiteShell } from "@/components/providers/site-shell";
-import { Intro, Actions, Row, Section } from "@/components/midnight/shared";
+import { Intro, Actions, Portrait, Row, Section } from "@/components/midnight/shared";
 import { getSiteContent } from "@/lib/content";
 import { routeMetadata } from "@/lib/seo";
 
@@ -45,7 +45,7 @@ export default async function About() {
         </Intro>
       }
     >
-      <Section label="Background" title="How I got here">
+      <Section label="Background" title="How I got here" aside={<Portrait content={c} />}>
         <p>
           I started as a software engineer at Salsoft Technologies. Mobile work took me into real-time
           calling, native modules and the APIs an app depends on. I later led engineering reviews and worked

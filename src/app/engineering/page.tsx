@@ -10,6 +10,7 @@ import {
   Section,
   selectedWork,
 } from "@/components/midnight/shared";
+import { SectionNav } from "@/components/midnight/section-nav";
 import { JsonLd } from "@/components/seo/json-ld";
 import { getSiteContent } from "@/lib/content";
 import { routeMetadata, siteUrlFrom } from "@/lib/seo";
@@ -70,13 +71,14 @@ export default async function Engineering() {
           mainEntity: { "@id": site + "/#person" },
         }}
       />
-      <nav aria-label="Engineering sections" className="folio-links">
-        {["Projects", "Architecture", "Experience", "Skills", "Open source"].map((label) => (
-          <a key={label} href={"#" + label.toLowerCase().replace(" ", "-")}>
-            {label}
-          </a>
-        ))}
-      </nav>
+      <SectionNav
+        label="Engineering sections"
+        items={["Projects", "Architecture", "Experience", "Skills", "Open source"].map((label) => ({
+          id: label.toLowerCase().replace(" ", "-"),
+          label,
+        }))}
+        action={{ href: "/contact?intent=role", label: "Discuss a role" }}
+      />
       <Section id="projects" label="Selected projects" title="My contribution">
         {work.map((project) => (
           <article key={project.slug}>

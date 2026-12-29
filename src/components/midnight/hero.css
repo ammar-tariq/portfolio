@@ -1195,3 +1195,164 @@ svg.up {
   stroke-width: 2;
   vertical-align: -0.06em;
 }
+/* The bar sits outside the hero so it can stay in reach on long pages. */
+.midnight.at-bar {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 50;
+  overflow: visible;
+  background: none;
+  transition:
+    background-color 0.25s,
+    box-shadow 0.25s,
+    transform 0.3s cubic-bezier(0.2, 0.75, 0.18, 1);
+}
+.at-bar header {
+  --pad: max(5.7cqw, (100cqw - 1140px) / 2);
+  --small: clamp(12px, 1.42cqw, 14px);
+  transition: min-height 0.25s;
+}
+:is([data-bar="shown"], [data-bar="away"]) .midnight.at-bar {
+  background: #080c1ae8;
+  box-shadow: 0 1px #ffffff1c;
+  -webkit-backdrop-filter: blur(16px) saturate(1.4);
+  backdrop-filter: blur(16px) saturate(1.4);
+}
+:is([data-bar="shown"], [data-bar="away"]) .at-bar header {
+  min-height: 60px;
+}
+.at-bar :focus-visible {
+  outline: 2px solid #b4caff;
+  outline-offset: 3px;
+}
+.midnight .at-top {
+  padding-top: clamp(64px, 8cqw, 83px);
+}
+html:has(.folio) {
+  scroll-padding-top: 76px;
+}
+html:has(.section-nav) {
+  scroll-padding-top: 112px;
+}
+@container atpage (max-width:810px) {
+  .at-bar header {
+    --pad: 4.6cqw;
+  }
+}
+@container atpage (max-width:620px) {
+  .at-bar header {
+    --pad: 5.8cqw;
+  }
+  .midnight .at-top {
+    padding-top: 61px;
+  }
+}
+@media (max-width: 620px) {
+  .midnight.at-bar {
+    background: #090c19;
+  }
+  [data-bar="away"] .midnight.at-bar:not(:focus-within, :has([data-open="true"])) {
+    transform: translateY(-100%);
+  }
+}
+@media (scripting: none) {
+  .midnight.at-bar {
+    position: static;
+    background: var(--night);
+  }
+  .midnight .at-top {
+    padding-top: 0;
+  }
+}
+@media print {
+  .midnight.at-bar {
+    position: static;
+  }
+  .midnight .at-top {
+    padding-top: 0;
+  }
+}
+
+/* App previews on the work cards and at the top of a case study. */
+.midnight .app-preview {
+  display: block;
+  padding: 0;
+  min-height: 0;
+  height: 100%;
+}
+.midnight .app-preview .at-stack {
+  position: absolute;
+  inset: 0;
+}
+.midnight.card-preview {
+  aspect-ratio: 4 / 3;
+  border-radius: 18px;
+  overflow: hidden;
+}
+.midnight.card-preview .at-front {
+  width: 29%;
+  left: 38%;
+  top: 53%;
+}
+.midnight.card-preview .at-rear {
+  width: 25%;
+  left: 66%;
+  top: 57%;
+}
+.midnight.card-preview .at-slot {
+  transition: transform 0.45s cubic-bezier(0.16, 0.8, 0.24, 1);
+}
+.midnight .at-detail .app-preview {
+  color-scheme: dark;
+  height: clamp(300px, 35cqw, 400px);
+  background: radial-gradient(ellipse 50% 56% at 52% 50%, var(--wash), transparent 100%);
+  overflow: visible;
+}
+.midnight .at-detail .app-preview .at-front {
+  width: clamp(124px, 14.6cqw, 168px);
+  top: 50%;
+}
+.midnight .at-detail .app-preview .at-rear {
+  width: clamp(108px, 12.6cqw, 145px);
+}
+.midnight .at-facts {
+  margin: 0;
+}
+.midnight .at-facts > div {
+  display: grid;
+  grid-template-columns: 7.5em 1fr;
+  gap: 16px;
+  padding: 15px 0;
+  border-top: 1px solid var(--rule);
+  font-size: clamp(14px, 1.5cqw, 16px);
+}
+.midnight .at-facts dt {
+  color: var(--soft);
+}
+.midnight .at-facts dd {
+  margin: 0;
+  font-weight: 500;
+}
+@container atpage (max-width:620px) {
+  .midnight .at-detail .app-preview {
+    height: 300px;
+    margin-inline: auto;
+    max-width: 390px;
+  }
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .project-grid article:hover .at-front {
+    transform: translate(-56%, -53%) rotate(-5deg);
+  }
+  .project-grid article:hover .at-rear {
+    transform: translate(-44%, -53%) rotate(7deg);
+  }
+}
+.midnight .at-detail .app-preview {
+  width: 100%;
+}
+@container atpage (max-width:620px) {
+  .midnight .at-sub .at-eyebrow {
+    padding-top: 12px;
+  }
+}

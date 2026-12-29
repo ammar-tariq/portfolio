@@ -3,9 +3,9 @@ import { useEffect, useState, useRef } from "react";
 import Link from "next/link";
 import { ArrowRight, ArrowUpRight } from "lucide-react";
 import { useAnimation } from "./motion";
+import { PhonePair, screenImage } from "./phones";
 
 export type Slide = { slug: string; title: string; copy: string; theme: string };
-const screen = (slug: string, side: string) => "/portfolio/" + slug + "-" + side + ".webp";
 
 export function Spotlight({ slides, technical = false }: { slides: Slide[]; technical?: boolean }) {
   const [index, setIndex] = useState(0);
@@ -16,7 +16,7 @@ export function Spotlight({ slides, technical = false }: { slides: Slide[]; tech
   useEffect(() => {
     const timer = window.setTimeout(() => {
       for (const slide of slides.slice(1))
-        for (const side of ["front", "rear"]) new Image().src = screen(slide.slug, side);
+        for (const side of ["front", "rear"]) new Image().src = screenImage(slide.slug, side);
     }, 2000);
     return () => window.clearTimeout(timer);
   }, [slides]);
@@ -92,19 +92,7 @@ export function Spotlight({ slides, technical = false }: { slides: Slide[]; tech
           }}
         >
           <span key={item.slug} ref={phone} className="at-stack">
-            {["rear", "front"].map((side) => (
-              <span className={"at-slot at-" + side} key={side}>
-                <span className="at-device">
-                  <span className="at-screen">
-                    {item.title}
-                    <span
-                      className="at-shot"
-                      style={{ backgroundImage: "url(" + screen(item.slug, side) + ")" }}
-                    />
-                  </span>
-                </span>
-              </span>
-            ))}
+            <PhonePair slug={item.slug} title={item.title} />
           </span>
         </Link>
       </div>

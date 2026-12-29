@@ -2,6 +2,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
+import { AppPreview, showcaseThemes } from "@/components/midnight/phones";
 import type { Project, Industry } from "@/types/content";
 
 type Entry = Pick<
@@ -19,6 +20,11 @@ export function WorkDirectory({ projects, industries }: { projects: Entry[]; ind
         .toLowerCase()
         .includes(query.trim().toLowerCase()),
   );
+  // Cards with app screens lead, so the first row shows real products.
+  const ordered = [
+    ...visible.filter((p) => showcaseThemes[p.slug]),
+    ...visible.filter((p) => !showcaseThemes[p.slug]),
+  ];
   return (
     <section className="directory" id="projects">
       <span className="folio-label">Case studies</span>
@@ -60,8 +66,13 @@ export function WorkDirectory({ projects, industries }: { projects: Entry[]; ind
         ) : null}
       </p>
       <div className="project-grid">
-        {visible.map((p) => (
-          <article key={p.slug}>
+        {ordered.map((p) => (
+          <article key={p.slug} data-preview={Boolean(showcaseThemes[p.slug])}>
+            {showcaseThemes[p.slug] && (
+              <div className="midnight card-preview">
+                <AppPreview slug={p.slug} title={p.title} />
+              </div>
+            )}
             <span className="folio-label">
               {industries
                 .filter((i) => p.industries.includes(i.id))
@@ -83,6 +94,9 @@ export function WorkDirectory({ projects, industries }: { projects: Entry[]; ind
           </article>
         ))}
       </div>
+      {!visible.length && (
+        <p className="empty">No project matches yet. Try a broader word such as “payments” or “chat”.</p>
+      )}
     </section>
   );
 }

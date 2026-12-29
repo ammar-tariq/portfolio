@@ -1,5 +1,6 @@
 "use client";
 
+import { Moon, Sun } from "lucide-react";
 import { useSite } from "@/components/providers/site-provider";
 
 export function ThemeToggle({ className = "" }: { className?: string }) {
@@ -14,7 +15,8 @@ export function ThemeToggle({ className = "" }: { className?: string }) {
       aria-label={isLight ? "Switch to dark mode" : "Switch to light mode"}
       data-cursor="link"
     >
-      {isLight ? "Dark" : "Light"}
+      {isLight ? <Moon size={16} aria-hidden /> : <Sun size={16} aria-hidden />}
+      {isLight ? "Dark" : "Light"} theme
     </button>
   );
 }

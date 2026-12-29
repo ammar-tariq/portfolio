@@ -4,9 +4,18 @@ import Link from "next/link";
 import { sendMessage } from "./actions";
 import { intents, type Intent } from "./intents";
 import { trackEvent } from "@/lib/analytics-events";
+import { CircleCheck } from "lucide-react";
 import { Up } from "@/components/midnight/up";
 
-export function ContactForm({ intent, email }: { intent: Intent; email: string }) {
+export function ContactForm({
+  intent,
+  email,
+  calendar,
+}: {
+  intent: Intent;
+  email: string;
+  calendar: string;
+}) {
   const [state, action, pending] = useActionState(
     sendMessage,
     { status: "idle", message: "" },
@@ -32,9 +41,18 @@ export function ContactForm({ intent, email }: { intent: Intent; email: string }
   return (
     <>
       {result?.status === "sent" ? (
-        <p role="status" ref={status} tabIndex={-1}>
-          {result.message}
-        </p>
+        <div className="sent">
+          <CircleCheck aria-hidden />
+          <p role="status" ref={status} tabIndex={-1}>
+            {result.message}
+          </p>
+          <div className="folio-links">
+            <a href={calendar}>
+              Book a call now <Up />
+            </a>
+            <Link href="/work">See my work →</Link>
+          </div>
+        </div>
       ) : (
         <form
           className="message-form"
@@ -64,19 +82,21 @@ export function ContactForm({ intent, email }: { intent: Intent; email: string }
               {...invalid("email")}
             />
           </label>
-          {choice.extras.map(([name, label]) => (
-            <label key={name}>
-              {label}
-              {name === "app" ? "" : " (optional)"}
-              <input
-                name={name}
-                required={name === "app"}
-                defaultValue={state.values?.[name]}
-                maxLength={300}
-                {...invalid(name)}
-              />
-            </label>
-          ))}
+          <div className="extras">
+            {choice.extras.map(([name, label]) => (
+              <label key={name}>
+                {label}
+                {name === "app" ? "" : " (optional)"}
+                <input
+                  name={name}
+                  required={name === "app"}
+                  defaultValue={state.values?.[name]}
+                  maxLength={300}
+                  {...invalid(name)}
+                />
+              </label>
+            ))}
+          </div>
           <label>
             {choice.message}
             <textarea

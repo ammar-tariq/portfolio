@@ -4,6 +4,7 @@ import { ArrowUpRight } from "lucide-react";
 import { CommandPalette } from "@/components/command/command-palette";
 import { Midnight } from "@/components/midnight/motion";
 import { Header } from "@/components/midnight/navigation";
+import { showcaseThemes } from "@/components/midnight/phones";
 import { Spotlight } from "@/components/midnight/spotlight";
 import { ThemeToggle } from "@/components/nav/theme-toggle";
 import { publicProjects } from "@/lib/project-helpers";
@@ -14,20 +15,17 @@ import "@/components/midnight/folio.css";
 const screens = [
   {
     slug: "flagship-towing",
-    theme: "tow",
     copy: "Boaters can check their membership, see coverage and find help on the water.",
     technical: "A React Native member app, web signup and a React dashboard share one membership record.",
   },
   {
     slug: "soundseen",
-    theme: "music",
     copy: "Listeners discover local artists and upcoming shows. Musicians manage their profiles and schedules.",
     technical:
       "React Navigation and RTK Query connect artist discovery, profiles and listings to the marketplace API.",
   },
   {
     slug: "zeus-lights",
-    theme: "zeus",
     copy: "Homeowners can adjust outdoor lighting, set schedules and control individual zones from their phone.",
     technical: "A React Native app connects lighting controls to the device layer using MQTT.",
   },
@@ -53,7 +51,7 @@ export function SiteShell({
           {
             slug: item.slug,
             title: project.title,
-            theme: item.theme,
+            theme: showcaseThemes[item.slug],
             copy: feature === "engineering" ? item.technical : item.copy,
           },
         ]
@@ -64,12 +62,14 @@ export function SiteShell({
       <a href="#main" className="folio-skip">
         Skip to main content
       </a>
+      <div className="midnight at-bar">
+        <Header name={profile.name} />
+      </div>
       <main>
         <Midnight
           animated={Boolean(feature)}
           showcase={feature && <Spotlight slides={slides} technical={feature === "engineering"} />}
         >
-          <Header name={profile.name} />
           <div className="at-atmosphere" aria-hidden />
           <div id="main" tabIndex={-1}>
             {intro}

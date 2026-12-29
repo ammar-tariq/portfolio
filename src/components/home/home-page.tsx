@@ -5,7 +5,9 @@ import { SiteShell } from "@/components/providers/site-shell";
 import { JsonLd } from "@/components/seo/json-ld";
 import { homeGraphJsonLd, routeMetadata } from "@/lib/seo";
 import { getSiteContent } from "@/lib/content";
-import { Section, selectedWork } from "@/components/midnight/shared";
+import { Portrait, Section } from "@/components/midnight/shared";
+import { showcaseThemes } from "@/components/midnight/phones";
+import { publicProjects } from "@/lib/project-helpers";
 import { Offers, Questions } from "./offers";
 
 export async function homeMetadata() {
@@ -21,13 +23,32 @@ export async function homeMetadata() {
 }
 export async function HomePage() {
   const content = await getSiteContent();
+  const projects = publicProjects(content.projects);
+  const released = projects.filter((p) =>
+    [p.liveUrl, p.appStoreUrl].some((url) => /(play\.google|apps\.apple)\.com/.test(url ?? "")),
+  );
   return (
     <SiteShell content={content} intro={<Hero profile={content.profile} />} feature="home">
       <JsonLd data={homeGraphJsonLd(content)} />
+      <dl className="proof">
+        <div>
+          <dt>Years building software</dt>
+          <dd>{content.profile.yearsExperience}+</dd>
+        </div>
+        <div>
+          <dt>Apps I’ve worked on in the App Store or Google Play</dt>
+          <dd>{released.length}</dd>
+        </div>
+        <div>
+          <dt>Engineer for the app, the staff dashboard and the backend</dt>
+          <dd>1</dd>
+        </div>
+      </dl>
       <Offers content={content} />
       <Section label="In production" title="More work">
-        {selectedWork(content)
-          .slice(1)
+        {projects
+          .filter((p) => !showcaseThemes[p.slug])
+          .slice(0, 3)
           .map((p) => (
             <Link key={p.slug} href={"/work/" + p.slug} className="folio-row">
               <strong>{p.title} <Up /></strong>
@@ -63,7 +84,11 @@ export async function HomePage() {
           </li>
         </ol>
       </Section>
-      <Section label="About me" title={"I’m " + content.profile.firstName + "."}>
+      <Section
+        label="About me"
+        title={"I’m " + content.profile.firstName + "."}
+        aside={<Portrait content={content} />}
+      >
         <p>
           I’m a mobile and full-stack engineer based in {content.profile.location}. I work with business
           owners and engineering teams on the parts of a product that need to fit together, from the first

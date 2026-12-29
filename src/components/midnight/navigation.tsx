@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ArrowUpRight, Menu, X } from "lucide-react";
 import { navItems } from "@/data/social";
 
@@ -9,8 +9,28 @@ export function Header({ name }: { name: string }) {
   const path = usePathname();
   const [open, setOpen] = useState(false);
   const toggle = useRef<HTMLButtonElement>(null);
+  // The bar gets a background once the page moves. Phones hide it on the way down.
+  useEffect(() => {
+    const root = document.documentElement;
+    let last = window.scrollY;
+    const update = () => {
+      const y = window.scrollY;
+      if (y < 12) root.dataset.bar = "top";
+      else if (y < 240 || y < last - 4) root.dataset.bar = "shown";
+      else if (y > last + 4) root.dataset.bar = "away";
+      else return;
+      last = y;
+    };
+    update();
+    window.addEventListener("scroll", update, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", update);
+      delete root.dataset.bar;
+    };
+  }, []);
   return (
     <header
+      data-open={open}
       onKeyDown={(event) => {
         if (event.key === "Escape" && open) {
           setOpen(false);

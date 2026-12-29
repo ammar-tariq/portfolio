@@ -186,7 +186,7 @@ try {
   await page.goto(base + "/contact?intent=build");
   await page.fill("[name=email]", "keep@example.invalid");
   await page.fill("textarea", "Typed before switching");
-  await page.locator(".at-detail a[href*='intent=repair']").click();
+  await page.locator(".intent-tabs a[href*='intent=repair']").click();
   await page.locator("[name=app]").waitFor();
   assert.equal(await page.inputValue("[name=email]"), "keep@example.invalid");
   assert.equal(await page.inputValue("textarea"), "Typed before switching");
@@ -210,7 +210,7 @@ try {
   await page.locator("nav a[href='/engineering']").waitFor();
   await page.keyboard.press("Escape");
   assert.equal(await page.locator("nav a[href='/engineering']").isVisible(), false);
-  assert.equal(await page.locator(".midnight").getAttribute("data-motion"), "off");
+  assert.equal(await page.locator(".midnight[data-motion]").getAttribute("data-motion"), "off");
   await page.locator(".at-hero .at-secondary").click();
   await page.waitForURL(base + "/engineering");
   await page.locator(".at-sub a[href='/resume']").click();
@@ -234,6 +234,8 @@ try {
       const overflow = await page.evaluate(() =>
         [...document.querySelectorAll("a,h1,h2,h3,p,button,label,select,textarea,summary")]
           .filter((n) => {
+            // This strip scrolls sideways inside its own box.
+            if (n.closest(".section-nav")) return false;
             const r = n.getBoundingClientRect();
             return r.width && (r.right > innerWidth + 2 || r.left < -2);
           })

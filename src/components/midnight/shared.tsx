@@ -3,6 +3,8 @@ import { ArrowLeft, ArrowRight, ArrowUpRight } from "lucide-react";
 import type { ReactNode } from "react";
 import type { SiteContent, Project } from "@/types/content";
 import { publicProjects } from "@/lib/project-helpers";
+import { profilePhotoSrc } from "@/lib/media-url";
+import { RemoteImage } from "@/components/ui/remote-image";
 
 export function Actions({
   primary = "Start a project",
@@ -75,11 +77,14 @@ export function Section({
   id,
   label,
   title,
+  aside,
   children,
 }: {
   id?: string;
   label: string;
   title: string;
+  /** Extra content under the heading, beside the main column. */
+  aside?: ReactNode;
   children: ReactNode;
 }) {
   return (
@@ -87,6 +92,7 @@ export function Section({
       <div>
         <span className="folio-label">{label}</span>
         <h2>{title}</h2>
+        {aside}
       </div>
       <div className="folio-copy">{children}</div>
     </section>
@@ -125,6 +131,15 @@ export function Team({ content, project }: { content: SiteContent; project: Proj
         .join(" · ")}
     </span>
   );
+}
+
+export function Portrait({ content }: { content: SiteContent }) {
+  const photo = profilePhotoSrc(content.profile, content.social);
+  return photo ? (
+    <div className="portrait">
+      <RemoteImage src={photo} alt={content.profile.name} width={320} height={320} sizes="200px" />
+    </div>
+  ) : null;
 }
 
 export function Architecture() {

@@ -1,4 +1,3 @@
-import { Up } from "@/components/midnight/up";
 import Link from "next/link";
 import { getSiteContent } from "@/lib/content";
 import { SiteShell } from "@/components/providers/site-shell";
@@ -29,44 +28,69 @@ export default async function Contact({
   const param = (await searchParams).intent;
   const intent = isIntent(param) ? param : "build";
   const choice = intents[intent];
-  const options = (
-    <>
-      <h2>What brings you here?</h2>
-      {Object.entries(intents).map(([key, value]) => (
-        <Link
-          key={key}
-          className="at-row"
-          aria-current={intent === key ? "true" : undefined}
-          href={"/contact?intent=" + key + "#message"}
-        >
-          <strong>{value.label}</strong>
-          <ArrowUpRight aria-hidden />
-        </Link>
-      ))}
-    </>
-  );
+  const direct = [
+    [social.calendly, "Book a call", "Pick a time in my calendar"],
+    [social.whatsapp, "WhatsApp", "Send a quick question"],
+    ["mailto:" + profile.email, "Email", profile.email],
+  ];
   return (
     <SiteShell
       content={c}
       intro={
-        <Intro heading={choice.title} copy={choice.hint} aside={options}>
+        <Intro
+          heading={choice.title}
+          copy={choice.hint}
+          aside={
+            <>
+              <h2>Prefer to reach me directly?</h2>
+              {direct.map(([href, title, hint]) => (
+                <a key={title} className="at-row" href={href}>
+                  <span>
+                    <strong>{title}</strong>
+                    <small>{hint}</small>
+                  </span>
+                  <ArrowUpRight aria-hidden />
+                </a>
+              ))}
+            </>
+          }
+        >
           <div className="at-actions">
             <a href="#message" className="at-pill at-primary">
               Write a message ↓
             </a>
-            <a className="at-pill at-secondary" href={social.calendly}>
-              Book a call <Up />
-            </a>
-          </div>
-          <div className="at-social">
-            <a href={"mailto:" + profile.email}>{profile.email}</a>
-            <a href={social.whatsapp}>WhatsApp <Up /></a>
           </div>
         </Intro>
       }
     >
-      <Section id="message" label="Contact" title={choice.title}>
-        <ContactForm intent={intent} email={profile.email} />
+      <Section
+        id="message"
+        label="Contact"
+        title="Your message"
+        aside={
+          <div className="next-steps">
+            <h3>What happens next</h3>
+            <ol>
+              {choice.next.map((step) => (
+                <li key={step}>{step}</li>
+              ))}
+            </ol>
+          </div>
+        }
+      >
+        <nav className="intent-tabs" aria-label="Enquiry type">
+          {Object.entries(intents).map(([key, value]) => (
+            <Link
+              key={key}
+              scroll={false}
+              aria-current={intent === key ? "true" : undefined}
+              href={"/contact?intent=" + key}
+            >
+              {value.label}
+            </Link>
+          ))}
+        </nav>
+        <ContactForm intent={intent} email={profile.email} calendar={social.calendly} />
       </Section>
     </SiteShell>
   );

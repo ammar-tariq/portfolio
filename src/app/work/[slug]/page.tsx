@@ -3,7 +3,9 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { SiteShell } from "@/components/providers/site-shell";
 import { AdminViewerProvider } from "@/components/providers/admin-viewer";
-import { Actions, Architecture, Intro, Section, Team, Row } from "@/components/midnight/shared";
+import { SectionNav } from "@/components/midnight/section-nav";
+import { AppPreview, showcaseThemes } from "@/components/midnight/phones";
+import { Actions, Architecture, Intro, Section, Team } from "@/components/midnight/shared";
 import { ProjectMedia } from "@/components/work/project-screenshots";
 import { ProjectView } from "@/components/analytics/project-view";
 import { JsonLd } from "@/components/seo/json-ld";
@@ -41,6 +43,13 @@ export default async function CaseStudy({ params }: Props) {
   const flagship = p.slug === "flagship-towing";
   const related = relatedProjects(p, content.projects);
   const media = allScreenshots(p).length || p.video || p.videoUrl;
+  const employer = content.experience.find((e) => e.projects.includes(p.slug));
+  const facts = [
+    ["My role", p.role],
+    ["Team", employer?.company],
+    ["Year", p.year],
+    ["Built with", p.technologies.slice(0, 5).join(", ")],
+  ].filter(([, value]) => value);
   return (
     <SiteShell
       content={content}
@@ -50,17 +59,28 @@ export default async function CaseStudy({ params }: Props) {
           heading={p.title}
           copy={p.tagline}
           aside={
-            <>
-              <h2>Inside this case study</h2>
-              <Row href="#overview" title="Overview" hint="The customer journey and release" />
-              <Row href="#engineering" title="Engineering" hint={p.technologies.join(" · ")} />
-              {media ? <Row href="#screens" title="Product tour" hint="Screens and media" /> : null}
-            </>
+            showcaseThemes[p.slug] ? (
+              <AppPreview slug={p.slug} title={p.title} />
+            ) : (
+              <>
+                <h2>At a glance</h2>
+                <dl className="at-facts">
+                  {facts.map(([name, value]) => (
+                    <div key={name}>
+                      <dt>{name}</dt>
+                      <dd>{value}</dd>
+                    </div>
+                  ))}
+                </dl>
+              </>
+            )
           }
         >
-          <p>
-            <Team content={content} project={p} />
-          </p>
+          {showcaseThemes[p.slug] && (
+            <p>
+              <Team content={content} project={p} />
+            </p>
+          )}
           <div className="at-social">
             {p.liveUrl && <a href={p.liveUrl}>{projectLiveLabel(p)} <Up /></a>}
             {p.appStoreUrl && <a href={p.appStoreUrl}>App Store <Up /></a>}
@@ -77,7 +97,21 @@ export default async function CaseStudy({ params }: Props) {
     >
       <JsonLd data={projectGraphJsonLd(content, p)} />
       <ProjectView slug={p.slug} />
-      <Section id="overview" label="Overview" title={flagship ? "From signup to help on the water" : p.title}>
+      <SectionNav
+        label={p.title + " sections"}
+        items={[
+          { id: "overview", label: "Overview" },
+          ...(media ? [{ id: "screens", label: "Screens" }] : []),
+          { id: "engineering", label: "Engineering" },
+          ...(related.length ? [{ id: "related", label: "More work" }] : []),
+        ]}
+        action={{ href: "/contact?intent=build", label: "Discuss a project" }}
+      />
+      <Section
+        id="overview"
+        label="Overview"
+        title={flagship ? "From signup to help on the water" : "What the app does"}
+      >
         <p>{p.description}</p>
         {p.challenge && (
           <article>
@@ -214,7 +248,7 @@ export default async function CaseStudy({ params }: Props) {
         </div>
       </Section>
       {related.length > 0 && (
-        <Section label="More work" title="Related projects">
+        <Section id="related" label="More work" title="Related projects">
           {related.map((other) => (
             <Link className="folio-row" key={other.slug} href={"/work/" + other.slug}>
               <strong>{other.title} <Up /></strong>

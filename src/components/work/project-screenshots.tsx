@@ -42,11 +42,17 @@ function ScreenshotGrid({
   screenshots: ProjectScreenshot[];
 }) {
   return (
-    <ul className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+    <ul className="shot-strip mt-5">
       {screenshots.map((shot, index) => (
         <li key={shot.src}>
           <figure className="shot-frame bg-bg-elevated">
-            <div className="relative aspect-[9/19.5] bg-bg-soft">
+            <div
+              className={cn(
+                "relative bg-bg-soft",
+                // Flagship's store images are 9:16. A taller frame left bars above and below.
+                /\/flagship-towing\//.test(shot.src) ? "aspect-[9/16]" : "aspect-[9/19.5]",
+              )}
+            >
               <RemoteImage
                 src={shot.src}
                 fallback={localScreenshot(shot.src)}
