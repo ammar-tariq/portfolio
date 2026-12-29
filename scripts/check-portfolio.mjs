@@ -182,6 +182,32 @@ try {
       assert.ok(!JSON.stringify(reports).includes("test@example"));
     }
   }
+  // The chat asks one question at a time and never claims success when nothing was delivered.
+  if (process.env.TEST_MAIL_FALLBACK === "1") {
+    await page.goto(base + "/");
+    await page.getByRole("link", { name: "Start a chat" }).click();
+    const chat = page.getByRole("dialog", { name: /Chat with/ });
+    const say = async (text) => {
+      const field = chat.locator("footer form :is(textarea, input)");
+      await field.fill(text);
+      await field.press("Enter");
+    };
+    await chat.getByRole("button", { name: "New app" }).click();
+    await say("Controlled chat test");
+    await chat.getByRole("button", { name: "Later" }).click();
+    await chat.getByRole("button", { name: "I’m not sure yet" }).click();
+    await say("Test Person");
+    await say("not an address");
+    await chat.getByRole("alert").waitFor();
+    await say("chat@example.invalid");
+    await chat.getByRole("button", { name: /^Send to/ }).click();
+    await chat.getByRole("alert").waitFor();
+    assert.equal(await chat.getByText("has your enquiry").count(), 0);
+    assert.equal(await chat.getByText("Controlled chat test").count(), 1);
+    assert.ok(!JSON.stringify(reports).includes("chat@example"));
+    await page.keyboard.press("Escape");
+    await page.waitForFunction(() => document.activeElement?.className === "chat-launcher");
+  }
   // Choosing another enquiry type must not throw away what was typed.
   await page.goto(base + "/contact?intent=build");
   await page.fill("[name=email]", "keep@example.invalid");

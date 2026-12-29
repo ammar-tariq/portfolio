@@ -46,7 +46,7 @@ export async function POST(request: NextRequest) {
   try {
     await connectDb();
     if (event) {
-      const method = ["build", "repair", "role", "other", "calendly", "whatsapp", "upwork", "print"].includes(
+      const method = ["build", "repair", "role", "other", "chat", "calendly", "whatsapp", "upwork", "print"].includes(
         body.method,
       )
         ? body.method

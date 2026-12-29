@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { ArrowUpRight } from "lucide-react";
+import { ChatLauncher } from "@/components/chat/chat-launcher";
 import { CommandPalette } from "@/components/command/command-palette";
 import { Midnight } from "@/components/midnight/motion";
 import { Header } from "@/components/midnight/navigation";
@@ -135,6 +136,7 @@ export function SiteShell({
         </div>
       </footer>
       <CommandPalette commands={commands} />
+      <ChatLauncher home={feature === "home"} owner={profile.firstName} calendar={social.calendly} />
     </Folio>
   );
 }

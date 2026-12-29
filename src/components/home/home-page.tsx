@@ -4,7 +4,8 @@ import { SiteShell } from "@/components/providers/site-shell";
 import { JsonLd } from "@/components/seo/json-ld";
 import { homeGraphJsonLd, routeMetadata } from "@/lib/seo";
 import { getSiteContent } from "@/lib/content";
-import { Portrait, ProjectRow, Section } from "@/components/midnight/shared";
+import { AboutMe } from "@/components/midnight/about-me";
+import { ProjectRow, Section } from "@/components/midnight/shared";
 import { showcaseThemes } from "@/components/midnight/phones";
 import { previewScreens } from "@/lib/project-media";
 import { publicProjects } from "@/lib/project-helpers";
@@ -81,11 +82,7 @@ export async function HomePage() {
           </li>
         </ol>
       </Section>
-      <Section
-        label="About me"
-        title={"I’m " + content.profile.firstName + "."}
-        aside={<Portrait content={content} />}
-      >
+      <AboutMe content={content} label="About me" title={"I’m " + content.profile.firstName + "."}>
         <p>
           I’m a mobile and full-stack engineer based in {content.profile.location}. I work with business
           owners and engineering teams on the parts of a product that need to fit together, from the first
@@ -95,7 +92,7 @@ export async function HomePage() {
           <Link href="/about">About me →</Link>
           <Link href="/engineering">Engineering & CV →</Link>
         </div>
-      </Section>
+      </AboutMe>
       <Questions content={content} />
     </SiteShell>
   );

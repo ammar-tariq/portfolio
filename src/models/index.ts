@@ -461,3 +461,30 @@ const jobPollStateSchema = new Schema(
 
 export const JobPollStateModel =
   mongoose.models.JobPollState ?? mongoose.model("JobPollState", jobPollStateSchema);
+
+const conversationSchema = new Schema(
+  {
+    // Hash of the key kept in the visitor's cookie. The key itself is never stored.
+    keyHash: { type: String, required: true, unique: true },
+    kind: { type: String, required: true },
+    name: { type: String, default: "" },
+    email: { type: String, required: true },
+    details: { type: [new Schema({ label: String, value: String }, { _id: false })], default: [] },
+    messages: {
+      type: [new Schema({ from: { type: String, enum: ["visitor", "owner"] }, text: String, at: Date })],
+      default: [],
+    },
+    unread: { type: Boolean, default: true },
+    lastAt: { type: Date, required: true, index: true },
+    seenAt: { type: Date, default: () => new Date(0) },
+    emailedAt: { type: Date, default: () => new Date(0) },
+  },
+  { timestamps: true },
+);
+
+export const ConversationModel =
+  mongoose.models.Conversation ?? mongoose.model("Conversation", conversationSchema);
+
+const chatStateSchema = new Schema({ _id: { type: String, default: "chat" }, availableUntil: Date });
+
+export const ChatStateModel = mongoose.models.ChatState ?? mongoose.model("ChatState", chatStateSchema);

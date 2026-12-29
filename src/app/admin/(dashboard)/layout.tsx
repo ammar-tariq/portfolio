@@ -1,4 +1,5 @@
 import { signOut } from "@/auth";
+import { unreadConversations } from "@/lib/chat-store";
 import { requireAdmin } from "@/lib/admin";
 import { hasFirebaseMessaging } from "@/lib/env";
 import { PushEnable } from "@/components/admin/push-enable";
@@ -8,6 +9,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
   await requireAdmin();
   return (
     <AdminShell
+      unread={await unreadConversations()}
       push={<PushEnable configured={hasFirebaseMessaging()} />}
       signOut={
         <form

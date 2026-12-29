@@ -6,7 +6,6 @@ import { publicProjects } from "@/lib/project-helpers";
 import { previewScreens } from "@/lib/project-media";
 import { appTheme } from "@/data/app-themes";
 import { Up } from "./up";
-import { profilePhotoSrc } from "@/lib/media-url";
 import { RemoteImage } from "@/components/ui/remote-image";
 
 export function Actions({
@@ -152,15 +151,6 @@ export function Team({ content, project }: { content: SiteContent; project: Proj
         .join(" · ")}
     </span>
   );
-}
-
-export function Portrait({ content }: { content: SiteContent }) {
-  const photo = profilePhotoSrc(content.profile, content.social);
-  return photo ? (
-    <div className="portrait">
-      <RemoteImage src={photo} alt={content.profile.name} width={320} height={320} sizes="200px" />
-    </div>
-  ) : null;
 }
 
 export function Architecture() {

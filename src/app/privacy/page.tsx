@@ -20,7 +20,7 @@ export default async function PrivacyPage() {
   const siteUrl = siteUrlFrom(content);
 
   return (
-    <LegalPage name={profile.name} title="Privacy Policy" updated="29 December 2026">
+    <LegalPage name={profile.name} title="Privacy Policy" updated="30 December 2026">
       <LegalP>
         This policy describes how {profile.name} (“I”, “me”) handles information on {siteUrl} (the
         “Site”). This is my personal site. It is not a consumer product, marketplace, or
@@ -49,6 +49,9 @@ export default async function PrivacyPage() {
       />
       <LegalP>
         If you submit the contact form, your email and the details you supply go to my inbox so I can reply.
+        If you use the chat, your answers and messages also go to a private database that I read from this
+        Site’s admin area, and I send you one confirmation email. A cookie that lasts 30 days lets your browser
+        reopen your own conversation. Answers you haven’t sent stay in your browser tab.
         I use temporary rate limits to deter spam. Form contents are excluded from site analytics.
         Please leave out passwords and sensitive customer data. If you email, message, or book a meeting using the links on
         the Site, that happens in your email client, WhatsApp, Calendly, or similar third-party
@@ -106,7 +109,7 @@ export default async function PrivacyPage() {
 
       <LegalH2>How long data is kept</LegalH2>
       <LegalP>
-        Website content stays until I change or delete it. Contact messages are held in my mailbox for follow-up. Visit and action records are kept so I can review
+        Website content stays until I change or delete it. Contact messages are held in my mailbox for follow-up. Chat conversations stay in the database until I delete them, and you can email me to ask for that. Visit and action records are kept so I can review
         traffic over time and may be deleted or reduced when they are no longer useful. Admin
         session cookies last only while I am signed in.
       </LegalP>

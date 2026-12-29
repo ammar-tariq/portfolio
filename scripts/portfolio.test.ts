@@ -13,6 +13,9 @@ import { allScreenshots } from "../src/lib/project-media";
 import { appTheme, appThemes, sculptureStops } from "../src/data/app-themes";
 import { resumeDocumentHtml } from "../src/lib/resume-templates/render";
 import type { JobApplication } from "../src/types/application";
+import { confirmationEmail, replyEmail } from "../src/lib/branded-email";
+import { handleChat } from "../src/lib/chat-lead";
+import { POST as postChat } from "../src/app/api/chat/route";
 import mongoose from "mongoose";
 import { NextRequest } from "next/server";
 import { POST as recordVisit } from "../src/app/api/visit/route";
@@ -165,7 +168,9 @@ test("one blocked network cannot use up the shared enquiry allowance", async () 
 test("public case studies carry no undated store ratings", () => {
   const c = staticContent();
   const stored = c.projects.map((p) =>
-    p.slug === "najednation" ? { ...p, outcome: "Live as Najednation — Home of Fashion. 5.0 rating. More." } : p,
+    p.slug === "najednation"
+      ? { ...p, outcome: "Live as Najednation — Home of Fashion. 5.0 rating. More." }
+      : p,
   );
   const text = JSON.stringify(publicProjects(stored));
   assert.doesNotMatch(text, /\d\.\d rating/);
@@ -243,4 +248,90 @@ test("every store screenshot has a saved copy, and a live import uses it", () =>
         assert.equal(savedCopy(url.replace(/=w\d+$/, "=w400-rw")), storeCopy(slug, platform, i));
       });
   assert.equal(savedCopy("https://example.com/a.png"), "https://example.com/a.png");
+});
+
+const sender = {
+  owner: "Ammar Tariq",
+  email: "owner@example.com",
+  site: "https://example.com",
+  calendar: "https://example.com/call",
+};
+const chat = {
+  kind: "build",
+  details: "Book a boat clean",
+  timing: "Later",
+  budget: "Under 5000 GBP",
+  name: "Sam Example",
+  email: "sam@example.com",
+};
+function chatDelivery({ save = true, mail = true } = {}) {
+  const sent: { to?: string; text: string; html?: string }[] = [];
+  const saved: unknown[] = [];
+  return {
+    sent,
+    saved,
+    via: {
+      save: async (input: unknown) => {
+        saved.push(input);
+        return save ? { key: "k", id: "1" } : undefined;
+      },
+      enquiry: async (m: { text: string }) => mail && Boolean(sent.push(m)),
+      visitor: async (m: { to: string; text: string; html: string }) => mail && Boolean(sent.push(m)),
+      alert: () => undefined,
+    },
+  };
+}
+test("a finished chat is saved, reaches Ammar and confirms once without repeating free text", async () => {
+  const first = chatDelivery();
+  const result = await handleChat({ ...chat, extra: "x" }, "", "chat-a", sender, first.via);
+  assert.deepEqual(result, { status: "sent", confirmed: true, key: "k" });
+  assert.equal(first.saved.length, 1);
+  assert.match(first.sent[0].text, /Book a boat clean[\s\S]*Under 5000 GBP/);
+  const { to, text, html = "" } = first.sent[1];
+  assert.equal(to, chat.email);
+  assert.match(text, /^Hi Sam,/);
+  assert.doesNotMatch(text + html, /boat clean|5000|payment|invoice|deposit|\bpay\b/i);
+  // The same address never gets a second confirmation that day, whoever types it.
+  const again = chatDelivery();
+  const repeat = await handleChat({ ...chat, email: "SAM@example.com" }, "", "chat-b", sender, again.via);
+  assert.equal(repeat.confirmed, false);
+  assert.equal(again.sent.length, 1);
+});
+test("chat delivery is honest when the database or mail is down, and rejects bad input", async () => {
+  const noDb = chatDelivery({ save: false });
+  const byMail = await handleChat({ ...chat, email: "a@example.com" }, "", "chat-c", sender, noDb.via);
+  assert.equal(byMail.status, "sent");
+  assert.equal(byMail.key, undefined);
+  const noMail = chatDelivery({ mail: false });
+  const stored = await handleChat({ ...chat, email: "b@example.com" }, "", "chat-d", sender, noMail.via);
+  assert.deepEqual([stored.status, stored.confirmed], ["sent", false]);
+  const neither = chatDelivery({ save: false, mail: false });
+  assert.equal((await handleChat(chat, "", "chat-e", sender, neither.via)).status, "error");
+  const none = chatDelivery();
+  for (const [input, trap] of [
+    [{ ...chat, name: "" }, ""],
+    [{ ...chat, email: "x@example.com\r\nBcc: y@example.com" }, ""],
+    [{ ...chat, kind: "__proto__" }, ""],
+    [null, ""],
+    [chat, "bot"],
+  ])
+    assert.equal((await handleChat(input, trap, "chat-f", sender, none.via)).status, "error");
+  assert.equal(none.sent.length + none.saved.length, 0);
+});
+test("chat email escapes what people type and only greets plain names", () => {
+  const visitor = { kind: "build" as const, name: "http://spam.example win" };
+  assert.match(confirmationEmail(sender, visitor).text, /^Hi,/);
+  assert.match(
+    replyEmail(sender, { name: "Zoë" }, ["<b>1</b>\nTwo"]).html,
+    /&#60;b&#62;1&#60;\/b&#62;<br>Two/,
+  );
+});
+test("the chat route only accepts JSON", async () => {
+  const url = "http://localhost/api/chat";
+  const plain = new NextRequest(url, {
+    method: "POST",
+    body: "{}",
+    headers: { "content-type": "text/plain" },
+  });
+  assert.equal((await postChat(plain)).status, 415);
 });

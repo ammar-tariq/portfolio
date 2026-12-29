@@ -12,6 +12,7 @@ import {
   FolderKanban,
   LayoutDashboard,
   Menu,
+  MessageCircle,
   Quote,
   Radar,
   Search,
@@ -26,7 +27,10 @@ import { adminButtonClass } from "@/components/admin/admin-styles";
 const groups = [
   {
     title: "Overview",
-    items: [{ href: "/admin", label: "Dashboard", icon: LayoutDashboard, exact: true }],
+    items: [
+      { href: "/admin", label: "Dashboard", icon: LayoutDashboard, exact: true },
+      { href: "/admin/messages", label: "Messages", icon: MessageCircle },
+    ],
   },
   {
     title: "Jobs",
@@ -79,10 +83,12 @@ export function AdminShell({
   children,
   signOut,
   push,
+  unread = 0,
 }: {
   children: React.ReactNode;
   signOut: React.ReactNode;
   push: React.ReactNode;
+  unread?: number;
 }) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
@@ -120,6 +126,12 @@ export function AdminShell({
                     >
                       <Icon className="h-4 w-4 shrink-0 opacity-80" />
                       {item.label}
+                      {item.href === "/admin/messages" && unread > 0 && !active ? (
+                        <span className="ml-auto rounded-full bg-accent px-1.5 text-xs font-medium text-bg">
+                          {unread}
+                          <span className="sr-only"> unread</span>
+                        </span>
+                      ) : null}
                     </Link>
                   </li>
                 );
