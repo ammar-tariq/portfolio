@@ -1,3 +1,4 @@
+import { publicProjects } from "@/lib/project-helpers";
 import { cache } from "react";
 import { unstable_cache } from "next/cache";
 import { connectDb } from "@/lib/db";
@@ -123,7 +124,12 @@ function experienceFromDoc(doc: unknown): Experience {
     location: data.location ? str(data.location) : undefined,
     summary: str(data.summary),
     technologies: strList(data.technologies),
-    responsibilities: strList(data.responsibilities),
+    responsibilities: strList(data.responsibilities).map((line) =>
+      line.replace(
+        "Built Flagship Towing on MERN and React Native — member app, React admin, and web signup for new customers.",
+        "Worked on the Flagship Towing member app, React dashboard and web signup with a shared Node.js backend.",
+      ),
+    ),
     projects: strList(data.projects),
     sortOrder: typeof data.sortOrder === "number" ? data.sortOrder : 0,
   };
@@ -216,15 +222,17 @@ function buildCommands(settings: SiteSettings): CommandItem[] {
   const { profile, social } = settings;
   return [
     { id: "services", label: "Services", hint: "React Native, React, Node.js", href: "/services" },
-    { id: "portfolio", label: "Portfolio", hint: "Case studies", href: "/portfolio" },
-    { id: "open-source", label: "Open source", hint: "Public repositories", href: "/open-source" },
-    { id: "experience", label: "Experience", hint: "Career timeline", href: "/experience" },
-    { id: "skills", label: "Skills", hint: "Technology ecosystem", href: "/skills" },
+    { id: "engineering", label: "Engineering & CV", hint: "Technical portfolio", href: "/engineering" },
+    { id: "guides", label: "Guides", hint: "App handover and launch", href: "/guides" },
+    { id: "portfolio", label: "Work", hint: "Case studies", href: "/work" },
+    { id: "open-source", label: "Open source", hint: "Public repositories", href: "/engineering#open-source" },
+    { id: "experience", label: "Experience", hint: "Career timeline", href: "/engineering#experience" },
+    { id: "skills", label: "Skills", hint: "Technology ecosystem", href: "/engineering#skills" },
     { id: "about", label: "About", hint: "Profile", href: "/about" },
     { id: "blogs", label: "Blogs", hint: "Medium", href: BLOG_PATH },
     { id: "contact", label: "Contact", hint: "Start a conversation", href: "/contact" },
-    { id: "ai", label: "AI systems", hint: "LLM orchestration", href: "/ai" },
-    { id: "architecture", label: "Architecture", hint: "System map", href: "/architecture" },
+    { id: "ai", label: "AI systems", hint: "LLM orchestration", href: "/services#ai" },
+    { id: "architecture", label: "Architecture", hint: "System map", href: "/engineering#architecture" },
     { id: "github", label: "GitHub", hint: social.githubHandle, href: social.github, external: true },
     { id: "whatsapp", label: "WhatsApp", hint: "Message on WhatsApp", href: social.whatsapp, external: true },
     { id: "calendly", label: "Book a meeting", hint: "Calendly", href: social.calendly, external: true },
@@ -325,7 +333,7 @@ export async function getSiteContentForParams() {
 
 export async function getPublicProject(slug: string) {
   const content = await getSiteContent();
-  const project = content.projects.find((item) => item.slug === slug);
+  const project = publicProjects(content.projects).find((item) => item.slug === slug);
   if (!project || project.listed === false || project.status === "internal") return null;
   return { project, content };
 }

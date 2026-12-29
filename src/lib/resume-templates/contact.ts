@@ -10,8 +10,13 @@ export function displayUrl(value: string) {
     .replace(/\/$/, "");
 }
 
+export function hiringWebsite(website: string) {
+  if (process.env.ENGINEERING_CV_LIVE !== "true" || !website?.trim()) return website;
+  return "https://" + displayUrl(website).split("/")[0] + "/engineering";
+}
+
 export function resumeContactParts(profile: Profile, social: Social): ResumeContactParts {
-  const website = profile.website || social.website;
+  const website = hiringWebsite(profile.website || social.website);
   return {
     email: profile.email?.trim() || undefined,
     phone: profile.phone?.trim() || undefined,
@@ -22,8 +27,8 @@ export function resumeContactParts(profile: Profile, social: Social): ResumeCont
 
 /** Fixed order: email · phone · LinkedIn · website. Omits empty slots. */
 export function resumeContactItems(parts: ResumeContactParts): string[] {
-  return [parts.email, parts.phone, parts.linkedin, parts.website].filter(
-    (item): item is string => Boolean(item),
+  return [parts.email, parts.phone, parts.linkedin, parts.website].filter((item): item is string =>
+    Boolean(item),
   );
 }
 

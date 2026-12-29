@@ -1,32 +1,34 @@
-import Link from "next/link";
+import { SiteShell } from "@/components/providers/site-shell";
+import { Actions, Intro, Row } from "@/components/midnight/shared";
+import { getSiteContent } from "@/lib/content";
 
 export const metadata = {
-  title: "Not found",
+  title: "Page not found",
   robots: { index: false, follow: false },
 };
 
-export default function NotFound() {
+export default async function NotFound() {
   return (
-    <div className="flex min-h-svh flex-col justify-center px-[var(--page-x)]">
-      <p className="meta-label text-accent">04 / Missing</p>
-      <h1 className="mt-4 max-w-[14ch] text-[clamp(1.85rem,4vw,3.2rem)] leading-[1.02] font-medium tracking-[-0.03em]">
-        This route is not in the system.
-      </h1>
-      <p className="mt-4 max-w-md text-muted">The page you requested is not part of this archive.</p>
-      <div className="mt-8 flex flex-wrap gap-x-6 gap-y-3">
-        <Link href="/" className="ctrl">
-          Return home
-        </Link>
-        <Link href="/work" className="ctrl">
-          Portfolio
-        </Link>
-        <Link href="/services" className="ctrl">
-          Services
-        </Link>
-        <Link href="/contact" className="ctrl">
-          Contact
-        </Link>
-      </div>
-    </div>
+    <SiteShell
+      content={await getSiteContent()}
+      intro={
+        <Intro
+          heading="Page not found"
+          copy="The link may be old or mistyped. These pages cover most of what people come here for."
+          aside={
+            <>
+              <h2>Try one of these</h2>
+              <Row href="/work" title="Work" hint="Apps and case studies" />
+              <Row href="/services" title="Services" hint="New apps, repairs and a free app check" />
+              <Row href="/engineering" title="Engineering & CV" hint="Technical work and experience" />
+            </>
+          }
+        >
+          <Actions />
+        </Intro>
+      }
+    >
+      {null}
+    </SiteShell>
   );
 }

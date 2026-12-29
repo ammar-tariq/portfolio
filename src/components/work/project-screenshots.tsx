@@ -13,7 +13,19 @@ import {
   videoEmbedSrc,
 } from "@/lib/project-media";
 import { cn } from "@/lib/cn";
-import { Reveal } from "@/components/ui/reveal";
+
+// Match the actual asset rather than an array index so a CMS reorder stays correct.
+function localScreenshot(src: string) {
+  const match = src.match(/\/portfolio\/projects\/(flagship-towing|soundseen)\/([a-z-]+)\.png$/);
+  if (!match) return;
+  const [, slug, screen] = match;
+  const names =
+    slug === "flagship-towing"
+      ? ["home", "memberships", "services", "safety", "emergency"]
+      : ["onboarding", "login", "home", "listing", "search"];
+  const index = names.indexOf(screen);
+  return index >= 0 ? "/portfolio/" + slug + "-" + index + ".webp" : undefined;
+}
 
 function shotDownloadName(project: Project, platform: string, index: number, shot: ProjectScreenshot) {
   const label = shot.caption || shot.alt || `shot-${index + 1}`;
@@ -33,15 +45,15 @@ function ScreenshotGrid({
     <ul className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
       {screenshots.map((shot, index) => (
         <li key={shot.src}>
-          <Reveal delay={index * 0.05}>
           <figure className="shot-frame bg-bg-elevated">
             <div className="relative aspect-[9/19.5] bg-bg-soft">
               <RemoteImage
                 src={shot.src}
+                fallback={localScreenshot(shot.src)}
                 alt={shot.alt}
                 fill
                 sizes="(max-width: 640px) 45vw, (max-width: 1024px) 28vw, 180px"
-                className="object-cover object-top"
+                className="object-contain object-center"
               />
               <MediaDownloadButton
                 src={shot.src}
@@ -55,7 +67,6 @@ function ScreenshotGrid({
               </figcaption>
             ) : null}
           </figure>
-          </Reveal>
         </li>
       ))}
     </ul>
@@ -92,13 +103,7 @@ function ProjectVideo({ project, heading = "h3" }: { project: Project; heading?:
   );
 }
 
-function ScreenshotPlatforms({
-  project,
-  heading = "h3",
-}: {
-  project: Project;
-  heading?: "h2" | "h3";
-}) {
+function ScreenshotPlatforms({ project, heading = "h3" }: { project: Project; heading?: "h2" | "h3" }) {
   const ios = iosScreenshots(project);
   const android = androidScreenshots(project);
   const fallback = fallbackScreenshots(project);
@@ -190,13 +195,7 @@ function PlatformTab({
   );
 }
 
-export function ProjectMedia({
-  project,
-  heading = "h3",
-}: {
-  project: Project;
-  heading?: "h2" | "h3";
-}) {
+export function ProjectMedia({ project, heading = "h3" }: { project: Project; heading?: "h2" | "h3" }) {
   return (
     <>
       <ProjectVideo project={project} heading={heading} />

@@ -4,11 +4,12 @@ import { ArrowUpRight, Boxes, Briefcase, Calendar, FolderKanban, Mail, MapPin, P
 import { GitHubIcon, LinkedInIcon, UpworkIcon, WhatsAppIcon } from "@/components/ui/brand-icons";
 import { skillIcon } from "@/lib/marks";
 import { PrintButton } from "@/components/ui/print-button";
+import { RemoteImage } from "@/components/ui/remote-image";
 import { BrandMark } from "@/components/ui/brand-mark";
 import { JsonLd } from "@/components/seo/json-ld";
 import { getSiteContent } from "@/lib/content";
 import { profilePhotoSrc } from "@/lib/media-url";
-import { resumeProfilePageJsonLd, routeMetadata } from "@/lib/seo";
+import { resumeProfilePageJsonLd, routeMetadata, siteUrlFrom } from "@/lib/seo";
 import { publicProjects } from "@/lib/project-helpers";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -34,13 +35,14 @@ export default async function ResumePage() {
             <BrandMark className="h-8 w-8" name={profile.name} />
             <span>{profile.name}</span>
           </Link>
+          <Link href="/engineering" className="link-underline">Engineering portfolio</Link>
+          <Link href="/contact?intent=role" className="link-underline">Discuss a role</Link>
           <PrintButton />
         </p>
         <header className="glass-quiet settle rounded-2xl border p-6 print:animate-none print:rounded-none print:border-0 print:p-0">
           <div className="flex items-start gap-5">
             {photo ? (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img
+              <RemoteImage
                 src={photo}
                 alt={`${profile.name}, ${profile.title}`}
                 width={72}
@@ -60,6 +62,9 @@ export default async function ResumePage() {
             </div>
           </div>
           <p className="mt-4 flex flex-wrap gap-x-4 gap-y-2 text-sm text-subtle">
+            <a href={siteUrlFrom(content) + "/engineering"} className="text-fg underline">
+              Engineering portfolio · {new URL(siteUrlFrom(content)).host}/engineering
+            </a>
             <a href={`mailto:${profile.email}`} className="inline-flex items-center gap-1.5">
               <Mail className="h-3.5 w-3.5 text-accent print:text-current" aria-hidden />
               {profile.email}
@@ -141,7 +146,7 @@ export default async function ResumePage() {
               .filter((project) => project.featured)
               .map((project) => (
                 <li key={project.slug}>
-                  <Link href={`/work/${project.slug}`} className="inline-flex items-center gap-1.5 link-underline text-fg">
+                  <Link href={`/work/${project.slug}#engineering`} className="inline-flex items-center gap-1.5 link-underline text-fg">
                     {project.title}
                     <ArrowUpRight className="h-3.5 w-3.5 text-accent print:text-current" aria-hidden />
                   </Link>{" "}

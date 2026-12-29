@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { Container, Section, SectionIntro } from "@/components/ui/section";
 import { useContent } from "@/components/providers/content-provider";
-import { activeIndustries, featuredProjects, hasIndustry, listedProjects } from "@/lib/project-helpers";
+import { activeIndustries, featuredProjects, hasIndustry, publicProjects } from "@/lib/project-helpers";
 import { dossierEntry } from "@/lib/dossier";
 import { IndustryFilter } from "./industry-filter";
 import { ButtonLink } from "@/components/ui/button";
@@ -16,7 +16,7 @@ export function Work() {
   const { projects, industries, navItems } = useContent();
   const entry = dossierEntry("portfolio");
   const label = navItems.find((item) => item.id === "portfolio")?.label ?? entry?.label ?? "Portfolio";
-  const listed = listedProjects(projects);
+  const listed = publicProjects(projects);
   const featured = featuredProjects(projects);
   const filters = activeIndustries(featured, industries).map((item) => ({
     ...item,
@@ -45,7 +45,7 @@ export function Work() {
         <div className="axis-grid mb-2">
           <div className="axis-side max-[719px]:hidden" aria-hidden />
           <div className="axis-main">
-            <IndustryFilter value={industry} onChange={setIndustry} industries={filters} />
+            <IndustryFilter total={featured.length} value={industry} onChange={setIndustry} industries={filters} />
           </div>
         </div>
         <div>

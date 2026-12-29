@@ -1,3 +1,4 @@
+import { flagshipCopy } from "@/data/flagship";
 import { type IndustryId } from "@/data/industries";
 
 export type ProjectScreenshot = {
@@ -278,7 +279,7 @@ export const projects: Project[] =
       "Combined marketplace, social, and media in one navigation model instead of three disconnected apps.",
       "Wired backend APIs for profiles, discovery, chat, and catalog rather than static content."
     ],
-    "outcome": "Live on Google Play as eoFlix (Entertainment Oxygen Inc.) — 10K+ downloads, 4.3 rating. A free community for entertainment professionals, with festival streaming and virtual-ticket paths on the broader EO platform.",
+    "outcome": "Live on Google Play as eoFlix (Entertainment Oxygen Inc.) — 10K+ downloads. A free community for entertainment professionals, with festival streaming and virtual-ticket paths on the broader EO platform.",
     "highlights": [
       "Industry marketplace",
       "Built at Salsoft",
@@ -545,49 +546,17 @@ export const projects: Project[] =
   {
     "slug": "flagship-towing",
     "title": "Flagship Towing",
-    "seoLabel": "Marine membership and emergency dispatch app",
-    "seoDescription": "MERN plus React Native: member app, React admin, coverage maps, and web signup for 24/7 marine towing and assistance memberships.",
-    "tagline": "24/7 boat towing memberships.",
-    "description": "Marine assistance for Florida and Texas boaters — memberships, on-water towing, and emergency access. MERN stack plus React Native: member app, React admin, and a web signup for new customers.",
+    ...flagshipCopy,
     "industries": [
       "marine"
     ],
-    "role": "Full-stack engineer · MERN and React Native",
     "year": "2025–2026",
     "status": "shipped",
     "featured": true,
     "listed": true,
-    "technologies": [
-      "React Native",
-      "React",
-      "Node.js",
-      "Express",
-      "MongoDB"
-    ],
     "liveUrl": "https://play.google.com/store/apps/details?id=com.genesysglobal.flagship",
     "liveLabel": "Play Store",
     "appStoreUrl": "https://apps.apple.com/us/app/flagship-towing/id6747052086",
-    "challenge": "A disabled vessel doesn’t wait on a call center. Members need coverage they can prove on the phone, a captain they can reach, and a way to join before they’re already in the water — without three disconnected systems.",
-    "solution": "Built the product across three surfaces on one MERN backend: React Native for members (home, memberships, services, location, emergency), a React admin for operations, and a web flow for new customers to sign in and become members.",
-    "architecture": [
-      "MongoDB, Express, React, Node.js as the shared platform",
-      "React Native member app — iOS and Android store delivery",
-      "React admin for memberships, users, and service operations",
-      "Web signup/signin for new customers",
-      "Membership tiers: saltwater, freshwater/lake, and commercial",
-      "Coverage map, vessel photos, authorized users, and emergency contacts"
-    ],
-    "engineering": [
-      "One domain across app, admin, and web — memberships and service requests, not three copies of the user model.",
-      "Emergency paths as product: call now, 911, Coast Guard, and on-water dispatch — not buried in a FAQ.",
-      "Store delivery on Google Play and the App Store under Pixel Genesys."
-    ],
-    "outcome": "Live as Flagship Towing on the App Store (5.0) and Google Play — 24/7 towing, jumps, fuel, ungroundings, and propeller help for recreational and commercial members.",
-    "highlights": [
-      "MERN + React Native",
-      "Admin + member web",
-      "On-water emergency"
-    ],
     "screenshots": [
       {
         "src": "https://res.cloudinary.com/dcrgvijkc/image/upload/v1786997131/portfolio/projects/flagship-towing/home.png",
@@ -765,7 +734,7 @@ export const projects: Project[] =
       "EAS for cloud builds and App Store submit — repeatable iOS shipping, not a local Xcode lottery.",
       "Guest checkout and gifting as first-class paths, not an afterthought login wall."
     ],
-    "outcome": "Live on the App Store as Najednation — Home of Fashion. 5.0 rating. Modest fashion retail for shoppers in Saudi Arabia, shipped with Expo and EAS.",
+    "outcome": "Live on the App Store as Najednation — Home of Fashion. Modest fashion retail for shoppers in Saudi Arabia, shipped with Expo and EAS.",
     "highlights": [
       "Expo + EAS",
       "Fashion e-commerce",

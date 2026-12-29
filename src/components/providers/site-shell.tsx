@@ -1,125 +1,133 @@
-"use client";
-
 import Link from "next/link";
-import { Calendar, FileText, FolderKanban, PenLine, Scale } from "lucide-react";
-import { GitHubIcon, LinkedInIcon, UpworkIcon, WhatsAppIcon } from "@/components/ui/brand-icons";
-import { Navigation } from "@/components/nav/navigation";
+import type { ReactNode } from "react";
+import { ArrowUpRight } from "lucide-react";
 import { CommandPalette } from "@/components/command/command-palette";
-import { EasterEggs } from "@/components/easter/easter-eggs";
-import { Hero } from "@/components/hero/hero";
-import { Identity } from "@/components/identity/identity";
-import { Skills } from "@/components/skills/skills";
-import { SkillFocusProvider } from "@/components/skills/skill-focus";
-import { Work } from "@/components/work/work";
-import { Experience } from "@/components/experience/experience";
-import { Philosophy } from "@/components/philosophy/philosophy";
-import { Architecture } from "@/components/architecture/architecture";
-import { AiSection } from "@/components/ai/ai-section";
-import { About } from "@/components/about/about";
-import { Contact } from "@/components/contact/contact";
-import { ConnectFab } from "@/components/contact/connect-fab";
-import { useContent } from "@/components/providers/content-provider";
-import { Reveal } from "@/components/ui/reveal";
-import { HomeSectionSync } from "@/components/nav/home-section-sync";
-import { handleHomeSectionClick } from "@/lib/section-nav";
-import { trackEvent } from "@/lib/analytics-events";
+import { Midnight } from "@/components/midnight/motion";
+import { Header } from "@/components/midnight/navigation";
+import { Spotlight } from "@/components/midnight/spotlight";
+import { ThemeToggle } from "@/components/nav/theme-toggle";
+import { publicProjects } from "@/lib/project-helpers";
+import type { SiteContent } from "@/types/content";
+import "@/components/midnight/hero.css";
+import "@/components/midnight/folio.css";
+
+const screens = [
+  {
+    slug: "flagship-towing",
+    theme: "tow",
+    copy: "Boaters can check their membership, see coverage and find help on the water.",
+    technical: "A React Native member app, web signup and a React dashboard share one membership record.",
+  },
+  {
+    slug: "soundseen",
+    theme: "music",
+    copy: "Listeners discover local artists and upcoming shows. Musicians manage their profiles and schedules.",
+    technical:
+      "React Navigation and RTK Query connect artist discovery, profiles and listings to the marketplace API.",
+  },
+  {
+    slug: "zeus-lights",
+    theme: "zeus",
+    copy: "Homeowners can adjust outdoor lighting, set schedules and control individual zones from their phone.",
+    technical: "A React Native app connects lighting controls to the device layer using MQTT.",
+  },
+];
 
 export function SiteShell({
-  github,
-  cursor,
+  content,
+  intro,
+  feature,
+  children,
 }: {
-  github: React.ReactNode;
-  cursor?: React.ReactNode;
+  content: SiteContent;
+  intro: ReactNode;
+  feature?: "home" | "engineering";
+  children: ReactNode;
 }) {
-  const { profile, social } = useContent();
+  const { profile, social, commands } = content;
+  const projects = publicProjects(content.projects);
+  const slides = screens.flatMap((item) => {
+    const project = projects.find((p) => p.slug === item.slug);
+    return project
+      ? [
+          {
+            slug: item.slug,
+            title: project.title,
+            theme: item.theme,
+            copy: feature === "engineering" ? item.technical : item.copy,
+          },
+        ]
+      : [];
+  });
   return (
-    <SkillFocusProvider>
-        <HomeSectionSync />
-        <Link
-          href="/portfolio"
-          scroll={false}
-          onClick={(event) => handleHomeSectionClick(event, "/portfolio")}
-          className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[80] focus:bg-bg focus:px-3 focus:py-2 focus:text-sm"
+    <div className="folio">
+      <a href="#main" className="folio-skip">
+        Skip to main content
+      </a>
+      <main>
+        <Midnight
+          animated={Boolean(feature)}
+          showcase={feature && <Spotlight slides={slides} technical={feature === "engineering"} />}
         >
-          Skip to portfolio
-        </Link>
-        <Navigation />
-        <div className="site-frame">
-          <main className="dossier">
-            <Hero />
-            <Work />
-            <Experience />
-            <Skills />
-            <Identity />
-            <Architecture />
-            <AiSection />
-            <Reveal>{github}</Reveal>
-            <Reveal delay={0.08}>{cursor}</Reveal>
-            <About />
-            <Philosophy />
-            <Contact />
-          </main>
-          <footer className="relative border-t border-line px-[var(--page-x)] py-10 pb-[calc(6.5rem+env(safe-area-inset-bottom))]">
-            <Reveal>
-            <div className="axis-grid gap-4">
-              <div className="axis-main">
-                <p className="text-sm tracking-tight">{profile.name}</p>
-                <p className="mt-1 text-sm text-muted">{profile.title}</p>
-                <div className="mt-4 flex flex-wrap gap-x-5 gap-y-3 text-sm">
-                  <a href={`mailto:${profile.email}`} className="link-underline" data-cursor="external" onClick={() => trackEvent("email_click", { method: "footer" })}>
-                    {profile.email}
-                  </a>
-                  <a href={social.calendly} className="inline-flex items-center gap-1.5 link-underline" target="_blank" rel="noopener noreferrer" onClick={() => trackEvent("contact_click", { method: "calendly" })}>
-                    <Calendar className="h-3.5 w-3.5" aria-hidden />
-                    Calendly
-                  </a>
-                  <a href={social.whatsapp} className="inline-flex items-center gap-1.5 link-underline" target="_blank" rel="noopener noreferrer" onClick={() => trackEvent("contact_click", { method: "whatsapp" })}>
-                    <WhatsAppIcon className="h-3.5 w-3.5" />
-                    WhatsApp
-                  </a>
-                  <a href={social.linkedin} className="inline-flex items-center gap-1.5 link-underline" target="_blank" rel="noopener noreferrer" onClick={() => trackEvent("linkedin_click", { method: "footer" })}>
-                    <LinkedInIcon className="h-3.5 w-3.5" />
-                    LinkedIn
-                  </a>
-                  <Link href="/blog" className="inline-flex items-center gap-1.5 link-underline">
-                    <PenLine className="h-3.5 w-3.5" aria-hidden />
-                    Blogs
-                  </Link>
-                  <a href={social.upwork} className="inline-flex items-center gap-1.5 link-underline" target="_blank" rel="noopener noreferrer" onClick={() => trackEvent("contact_click", { method: "upwork" })}>
-                    <UpworkIcon className="h-3.5 w-3.5" />
-                    Upwork
-                  </a>
-                  <a href={social.github} className="inline-flex items-center gap-1.5 link-underline" target="_blank" rel="noopener noreferrer" onClick={() => trackEvent("github_click", { method: "footer" })}>
-                    <GitHubIcon className="h-3.5 w-3.5" />
-                    GitHub
-                  </a>
-                  <Link href="/services" className="link-underline">
-                    Services
-                  </Link>
-                  <Link href="/work" className="inline-flex items-center gap-1.5 link-underline">
-                    <FolderKanban className="h-3.5 w-3.5" aria-hidden />
-                    Portfolio
-                  </Link>
-                  <Link href="/resume" className="inline-flex items-center gap-1.5 link-underline" onClick={() => trackEvent("resume_click", { method: "footer" })}>
-                    <FileText className="h-3.5 w-3.5" aria-hidden />
-                    Resume
-                  </Link>
-                  <Link href="/privacy" className="inline-flex items-center gap-1.5 link-underline">
-                    <Scale className="h-3.5 w-3.5" aria-hidden />
-                    Privacy
-                  </Link>
-                  <Link href="/terms" className="link-underline">
-                    Terms
-                  </Link>
-                </div>
-              </div>
+          <Header name={profile.name} />
+          <div className="at-atmosphere" aria-hidden />
+          <div id="main" tabIndex={-1}>
+            {intro}
+          </div>
+          <div className="at-horizon" aria-hidden />
+        </Midnight>
+        <div className="folio-body">{children}</div>
+      </main>
+      <footer className="folio-footer">
+        <div className="folio-body">
+          <div className="closing">
+            <div>
+              <span className="folio-label">Get in touch</span>
+              <h2>Let’s talk.</h2>
             </div>
-            </Reveal>
-          </footer>
+            <div className="folio-links">
+              <Link className="folio-button" href="/contact?intent=build">
+                Start a project <ArrowUpRight aria-hidden />
+              </Link>
+              <Link href="/contact?intent=role">Discuss a role</Link>
+            </div>
+          </div>
+          <div className="footer-columns">
+            <div>
+              <strong>{profile.name}</strong>
+              <span>{profile.location}</span>
+              <a href={"mailto:" + profile.email}>{profile.email}</a>
+            </div>
+            <div>
+              <Link href="/work">Work</Link>
+              <Link href="/services">Services</Link>
+              <Link href="/about">About</Link>
+              <Link href="/contact">Contact</Link>
+            </div>
+            <div>
+              <Link href="/engineering">Engineering</Link>
+              <Link href="/resume">View CV</Link>
+              <a href={social.github}>GitHub</a>
+              <a href={social.linkedin}>LinkedIn</a>
+            </div>
+            <div>
+              <a href={social.calendly}>Book a call</a>
+              <a href={social.upwork}>Upwork</a>
+              <a href={social.whatsapp}>WhatsApp</a>
+              <Link href="/guides">Guides</Link>
+              <Link href="/blog" prefetch={false}>
+                Medium
+              </Link>
+            </div>
+          </div>
+          <div className="folio-links fine">
+            <Link href="/privacy">Privacy</Link>
+            <Link href="/terms">Terms</Link>
+            <ThemeToggle />
+          </div>
         </div>
-        <CommandPalette />
-        <ConnectFab />
-        <EasterEggs />
-      </SkillFocusProvider>
+      </footer>
+      <CommandPalette commands={commands} />
+    </div>
   );
 }

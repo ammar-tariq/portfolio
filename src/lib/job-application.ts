@@ -1,3 +1,4 @@
+import {hiringWebsite} from "@/lib/resume-templates/contact";
 import { generateGeminiJson } from "@/lib/draft-project";
 import { publicProjects } from "@/lib/project-helpers";
 import { destroyImage } from "@/lib/cloudinary";
@@ -172,7 +173,7 @@ function portfolioFacts(content: SiteContent) {
       location: content.profile.location,
       email: content.profile.email,
       phone: content.profile.phone,
-      website: content.profile.website,
+      website: hiringWebsite(content.profile.website),
       yearsExperience: content.profile.yearsExperience,
       availability: content.profile.availability,
       focus: content.profile.focus,
@@ -180,7 +181,7 @@ function portfolioFacts(content: SiteContent) {
     social: {
       github: content.social.github,
       linkedin: content.social.linkedin,
-      website: content.social.website,
+      website: hiringWebsite(content.social.website),
     },
     experience: content.experience.map((item) => ({
       id: item.id,

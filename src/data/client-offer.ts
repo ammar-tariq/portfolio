@@ -3,7 +3,7 @@
 export const LEAD_PROJECT_SLUG = "flagship-towing";
 
 export const clientOffer = {
-  pitch: "I build and launch iPhone and Android apps for service businesses.",
+  pitch: "I build iPhone and Android apps for service businesses, along with the dashboards their teams use every day.",
   support:
     "You get the app your customers use, the admin panel your team runs it from, and the backend behind both, from one senior engineer.",
   availability: "Remote worldwide · freelance and project work",

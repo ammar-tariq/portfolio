@@ -11,13 +11,9 @@ export const social = {
   "cursorHandle": "ammart10"
 } as const;
 
-// Mirrors the section order on the homepage so scroll-spy highlighting moves
-// linearly while scrolling.
 export const navItems = [
+  { id: "work", label: "Work", href: "/work" },
+  { id: "services", label: "Services", href: "/services" },
+  { id: "engineering", label: "Engineering", href: "/engineering" },
   { id: "about", label: "About", href: "/about" },
-  { id: "portfolio", label: "Portfolio", href: "/portfolio" },
-  { id: "open-source", label: "Open source", href: "/open-source" },
-  { id: "experience", label: "Experience", href: "/experience" },
-  { id: "skills", label: "Skills", href: "/skills" },
-  { id: "blogs", label: "Blogs", href: "/blog" },
 ] as const;

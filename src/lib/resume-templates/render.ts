@@ -2,11 +2,7 @@ import type { SiteContent } from "@/types/content";
 import type { JobApplication } from "@/types/application";
 import { resumeContactItems, resumeContactParts } from "./contact";
 import { resumeTemplateCss } from "./registry";
-import {
-  DEFAULT_RESUME_TEMPLATE,
-  resolveResumeTemplateId,
-  type ResumeTemplateId,
-} from "./types";
+import { DEFAULT_RESUME_TEMPLATE, resolveResumeTemplateId, type ResumeTemplateId } from "./types";
 
 function escapeHtml(value: string) {
   return value
@@ -16,18 +12,23 @@ function escapeHtml(value: string) {
     .replaceAll('"', "&quot;");
 }
 
-function applicationTemplate(
-  application: JobApplication,
-  siteDefault?: ResumeTemplateId,
-): ResumeTemplateId {
+function applicationTemplate(application: JobApplication, siteDefault?: ResumeTemplateId): ResumeTemplateId {
   return resolveResumeTemplateId(application.resumeTemplate, siteDefault ?? DEFAULT_RESUME_TEMPLATE);
 }
 
 function headerHtml(content: SiteContent, application: JobApplication) {
   const { profile, social } = content;
   const { resume } = application;
-  const contact = resumeContactItems(resumeContactParts(profile, social))
-    .map((item) => `<span>${escapeHtml(item)}</span>`)
+  const parts = resumeContactParts(profile, social);
+  const contact = resumeContactItems(parts)
+    .map((item) => {
+      const value = escapeHtml(item);
+      if (item === parts.website || item === parts.linkedin)
+        return `<span><a style="color:inherit" href="https://${value}">${value}</a></span>`;
+      if (item === parts.email)
+        return `<span><a style="color:inherit" href="mailto:${value}">${value}</a></span>`;
+      return `<span>${value}</span>`;
+    })
     .join("");
 
   return `<header class="r-head">

@@ -3,7 +3,7 @@ import Link from "next/link";
 import { LegalH2, LegalList, LegalP, LegalPage } from "@/components/legal/legal-page";
 import { getSiteContent } from "@/lib/content";
 import { routeMetadata, siteUrlFrom } from "@/lib/seo";
-import { LEGAL_UPDATED } from "@/lib/legal";
+
 
 export async function generateMetadata(): Promise<Metadata> {
   const content = await getSiteContent();
@@ -20,7 +20,7 @@ export default async function PrivacyPage() {
   const siteUrl = siteUrlFrom(content);
 
   return (
-    <LegalPage name={profile.name} title="Privacy Policy" updated={LEGAL_UPDATED}>
+    <LegalPage name={profile.name} title="Privacy Policy" updated="29 December 2026">
       <LegalP>
         This policy describes how {profile.name} (“I”, “me”) handles information on {siteUrl} (the
         “Site”). This is my personal site. It is not a consumer product, marketplace, or
@@ -41,13 +41,16 @@ export default async function PrivacyPage() {
       <LegalList
         items={[
           "Pages you view, approximate time on the Site, and the previous site that referred you (if the browser sends one).",
+          "The first page in a tab, referring domain, campaign source, medium and campaign tag where supplied. I count actions such as starting a form, sending an enquiry or opening a CV.",
           "Approximate location derived from IP address (country, region, city). The Site does not request GPS or browser location permission.",
           "A hashed daily visitor identifier derived from IP address, used to count visits rather than to identify you by name.",
           "A temporary session id stored in your browser’s session storage so a single visit can be summarized.",
         ]}
       />
       <LegalP>
-        There is no public contact form. If you email, message, or book a meeting using the links on
+        If you submit the contact form, your email and the details you supply go to my inbox so I can reply.
+        I use temporary rate limits to deter spam. Form contents are excluded from site analytics.
+        Please leave out passwords and sensitive customer data. If you email, message, or book a meeting using the links on
         the Site, that happens in your email client, WhatsApp, Calendly, or similar third-party
         tools under their own policies.
       </LegalP>
@@ -92,9 +95,8 @@ export default async function PrivacyPage() {
           "Hosting and TLS on a virtual private server and reverse proxy.",
           "MongoDB Atlas to store website content and first-party visit records.",
           "Cloudinary to host project images and video.",
-          "GitHub for admin sign-in and to display a public contribution graph.",
-          "Cursor’s public profile page to display public agent-usage stats, when that section is shown.",
-          "Email (Gmail SMTP) and, if configured, Firebase Cloud Messaging for my own visit alerts — not push notifications to you as a visitor.",
+          "GitHub for admin sign-in and links to code samples.",
+          "Email for contact enquiries and optional visit alerts. Firebase Cloud Messaging can deliver visit alerts to my devices.",
         ]}
       />
       <LegalP>
@@ -104,7 +106,7 @@ export default async function PrivacyPage() {
 
       <LegalH2>How long data is kept</LegalH2>
       <LegalP>
-        Website content stays until I change or delete it. Visit records are kept so I can review
+        Website content stays until I change or delete it. Contact messages are held in my mailbox for follow-up. Visit and action records are kept so I can review
         traffic over time and may be deleted or reduced when they are no longer useful. Admin
         session cookies last only while I am signed in.
       </LegalP>
@@ -125,17 +127,13 @@ export default async function PrivacyPage() {
 
       <LegalH2>International visitors</LegalH2>
       <LegalP>
-        The Site is hosted and the visit database is processed outside your country (including the
-        United States for typical cloud providers). If you visit from the EU/UK or similar
-        jurisdictions, the legal basis for first-party analytics is my legitimate interest in
-        understanding traffic to my site, together with any consent tools your browser
-        or Google provides.
+        The hosting, email and database services I use may process data in a country other than your own. Contact me if you have questions about where your information is processed.
       </LegalP>
 
       <LegalH2>Changes</LegalH2>
       <LegalP>
         I may update this policy. The “Last updated” date at the top will change. Continued use of
-        the Site after an update means you accept the revised policy.
+        the Site is subject to the updated policy.
       </LegalP>
 
       <LegalP>

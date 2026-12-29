@@ -1,7 +1,9 @@
 "use client";
 
 import { usePathname } from "next/navigation";
-import { useEffect } from "react";
+import { publicPath, firstTouch } from "@/lib/attribution";
+import { trackEvent } from "@/lib/analytics-events";
+import { useEffect, useRef } from "react";
 
 const SESSION_KEY = "visit-session";
 const STARTED_KEY = "visit-started";
@@ -19,17 +21,6 @@ function sessionId() {
       sessionStorage.setItem(STARTED_KEY, String(Date.now()));
     }
     return id;
-  } catch {
-    return "";
-  }
-}
-
-function externalReferrer() {
-  try {
-    if (!document.referrer) return "";
-    const url = new URL(document.referrer);
-    if (url.origin === window.location.origin) return "";
-    return url.hostname.replace(/^www\./, "");
   } catch {
     return "";
   }
@@ -54,11 +45,19 @@ function beacon(url: string, payload: unknown) {
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(payload),
     keepalive: true,
+    referrerPolicy: "no-referrer",
   }).catch(() => undefined);
 }
 
+let reported = false;
 function sendPageView(path: string) {
-  beacon("/api/visit", { path, referrer: externalReferrer() });
+  let entry = !reported;
+  try {
+    entry = !sessionStorage.getItem("visit-entry");
+    if (entry) sessionStorage.setItem("visit-entry", "1");
+  } catch {}
+  reported = true;
+  beacon("/api/visit", { ...firstTouch(), path, entry });
 }
 
 function sendSessionSummary() {
@@ -73,7 +72,7 @@ function sendSessionSummary() {
       sessionId: id,
       paths: JSON.parse(raw) as VisitPath[],
       startedAt: startedAt || Date.now(),
-      referrer: externalReferrer(),
+      referrer: firstTouch()?.referrer,
     });
   } catch {
     /* ignore */
@@ -81,10 +80,12 @@ function sendSessionSummary() {
 }
 
 export function AnalyticsTracker() {
-  const pathname = usePathname();
+  const pathname = publicPath(usePathname());
+  const previous = useRef("");
 
   useEffect(() => {
-    if (!pathname || pathname.startsWith("/admin") || pathname.startsWith("/api")) return;
+    if (!pathname || pathname === previous.current) return;
+    previous.current = pathname;
     sessionId();
     recordPath(pathname);
     sendPageView(pathname);
@@ -95,8 +96,31 @@ export function AnalyticsTracker() {
       if (event.persisted) return;
       sendSessionSummary();
     };
+    const onClick = (event: MouseEvent) => {
+      const link = event.target instanceof Element ? event.target.closest("a") : null;
+      if (!link?.getAttribute("href") || event.defaultPrevented || !publicPath(location.pathname)) return;
+      const url = new URL(link.href);
+      const local = url.origin === location.origin;
+      if (url.protocol === "mailto:") trackEvent("email_click");
+      else if (local && url.pathname === "/resume") trackEvent("resume_click");
+      else if (local && url.pathname === "/engineering") trackEvent("engineering_click");
+      else if (local && url.pathname === "/contact") {
+        const intent = url.searchParams.get("intent") || "other";
+        trackEvent(intent === "role" ? "hire_me_click" : "contact_click", {
+          method: ["build", "repair", "role"].includes(intent) ? intent : "other",
+        });
+      } else if (url.hostname === "calendly.com") trackEvent("contact_click", { method: "calendly" });
+      else if (url.hostname === "wa.link") trackEvent("contact_click", { method: "whatsapp" });
+      else if (url.hostname.endsWith("upwork.com")) trackEvent("contact_click", { method: "upwork" });
+      else if (url.hostname === "github.com") trackEvent("github_click");
+      else if (url.hostname.endsWith("linkedin.com")) trackEvent("linkedin_click");
+    };
     window.addEventListener("pagehide", onHide);
-    return () => window.removeEventListener("pagehide", onHide);
+    document.addEventListener("click", onClick, true);
+    return () => {
+      window.removeEventListener("pagehide", onHide);
+      document.removeEventListener("click", onClick, true);
+    };
   }, []);
 
   return null;

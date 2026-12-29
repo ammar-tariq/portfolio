@@ -1,6 +1,9 @@
 @import "tailwindcss";
 
 :root {
+  --font-geist-sans: "Helvetica Neue", Arial, sans-serif;
+  --font-geist-mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  --font-serif: "Iowan Old Style", Georgia, serif;
   --bg: #05070c;
   --bg-elevated: #0b1018;
   --bg-soft: #101826;
@@ -34,7 +37,7 @@ html.light {
   --bg-soft: #e7eef6;
   --fg: #0c1220;
   --muted: #4d5b6d;
-  --subtle: #6b7a8c;
+  --subtle: #5c6a7b;
   --line: rgba(12, 18, 32, 0.1);
   --line-strong: rgba(21, 88, 210, 0.32);
   --accent: #1566d2;

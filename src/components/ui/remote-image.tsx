@@ -1,3 +1,5 @@
+"use client";
+import { useState } from "react";
 import Image from "next/image";
 import { cn } from "@/lib/cn";
 import { imageSrcSet, optimizeImageUrl } from "@/lib/media-url";
@@ -44,6 +46,7 @@ export function RemoteImage({
   width,
   height,
   priority = false,
+  fallback,
 }: {
   src: string;
   alt: string;
@@ -53,9 +56,36 @@ export function RemoteImage({
   width?: number;
   height?: number;
   priority?: boolean;
+  fallback?: string;
 }) {
-  if (!src) return null;
-  if (src.startsWith("/projects/")) return null;
+  const [failed, setFailed] = useState("");
+  if (!src || src.startsWith("/projects/") || failed === src) {
+    if (fallback)
+      return (
+        <Image
+          src={fallback}
+          alt={alt}
+          sizes={sizes}
+          fill={fill}
+          width={width}
+          height={height}
+          className={className}
+          unoptimized
+        />
+      );
+    return (
+      <span
+        role="img"
+        aria-label={alt}
+        className={cn(
+          "grid place-content-center bg-bg-soft p-4 text-center text-sm text-muted",
+          fill && "absolute inset-0",
+        )}
+      >
+        {alt}
+      </span>
+    );
+  }
   const loading = priority ? "eager" : "lazy";
   const fetchPriority = priority ? "high" : "low";
   // Remote URLs load from the CDN directly. `/_next/image` needs outbound
@@ -80,6 +110,10 @@ export function RemoteImage({
     // eslint-disable-next-line @next/next/no-img-element
     <img
       src={resized ? optimizeImageUrl(src, width ?? 800) : src}
+      onError={() => setFailed(src)}
+      ref={(el) => {
+        if (el?.complete && !el.naturalWidth) setFailed(src);
+      }}
       srcSet={resized ? imageSrcSet(src) : undefined}
       sizes={resized ? (sizes ?? (fill ? "100vw" : undefined)) : undefined}
       alt={alt}

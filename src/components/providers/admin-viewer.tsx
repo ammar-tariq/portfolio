@@ -10,8 +10,9 @@ export function AdminViewerProvider({ children }: { children: React.ReactNode })
   useEffect(() => {
     let cancelled = false;
     void fetch("/api/admin/session", { credentials: "same-origin" })
-      .then((response) => {
-        if (!cancelled) setIsAdmin(response.ok);
+      .then((response) => response.json())
+      .then((data: { ok?: boolean }) => {
+        if (!cancelled) setIsAdmin(data.ok === true);
       })
       .catch(() => {
         if (!cancelled) setIsAdmin(false);

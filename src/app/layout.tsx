@@ -1,33 +1,12 @@
 import type { Metadata, Viewport } from "next";
-import { Geist, Geist_Mono, Instrument_Serif } from "next/font/google";
 import "./globals.css";
 import { getSiteContent } from "@/lib/content";
 import { rootMetadata, siteGraphJsonLd } from "@/lib/seo";
 import { JsonLd } from "@/components/seo/json-ld";
 import { AnalyticsTracker } from "@/components/analytics/tracker";
-import { ProjectOpenProvider } from "@/components/work/project-open";
-import { AdminViewerProvider } from "@/components/providers/admin-viewer";
 import { SiteProvider } from "@/components/providers/site-provider";
-import { SmoothScroll } from "@/components/providers/smooth-scroll";
 import { googleAnalyticsId, googleTagManagerId } from "@/lib/env";
 import { GoogleAnalytics } from "@/components/analytics/google-analytics";
-
-const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
-});
-
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
-  preload: false,
-});
-
-const serif = Instrument_Serif({
-  variable: "--font-serif",
-  subsets: ["latin"],
-  weight: "400",
-});
 
 export async function generateMetadata(): Promise<Metadata> {
   const content = await getSiteContent();
@@ -52,36 +31,15 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   const gaId = googleAnalyticsId();
   const gtmId = gaId ? "" : googleTagManagerId();
   return (
-    <html
-      lang="en"
-      data-scroll-behavior="smooth"
-      suppressHydrationWarning
-      className={`${geistSans.variable} ${geistMono.variable} ${serif.variable} h-full antialiased`}
-    >
+    <html lang="en" data-scroll-behavior="smooth" suppressHydrationWarning className="h-full antialiased">
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
       </head>
       <body className="min-h-full bg-bg text-fg" suppressHydrationWarning>
-        {gtmId ? (
-          <noscript>
-            <iframe
-              src={`https://www.googletagmanager.com/ns.html?id=${encodeURIComponent(gtmId)}`}
-              height="0"
-              width="0"
-              style={{ display: "none", visibility: "hidden" }}
-              title="Google Tag Manager"
-            />
-          </noscript>
-        ) : null}
         <JsonLd data={siteGraphJsonLd(content)} />
         <GoogleAnalytics gaId={gaId} gtmId={gtmId} />
         <AnalyticsTracker />
-        <SiteProvider>
-          <SmoothScroll />
-          <AdminViewerProvider>
-            <ProjectOpenProvider>{children}</ProjectOpenProvider>
-          </AdminViewerProvider>
-        </SiteProvider>
+        <SiteProvider>{children}</SiteProvider>
       </body>
     </html>
   );

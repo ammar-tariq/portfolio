@@ -4,14 +4,12 @@ import { useEffect, useMemo, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { useRouter } from "next/navigation";
 import { useSite } from "@/components/providers/site-provider";
-import { useContent } from "@/components/providers/content-provider";
 import { easeOutExpo } from "@/lib/motion";
-import { scrollToSection } from "@/lib/scroll";
-import { goToHomeSection } from "@/lib/section-nav";
-import { homeSectionFromHref, isHomeShellPath } from "@/lib/home-sections";
 import { BLOG_PATH } from "@/lib/blog";
 
-export function CommandPalette() {
+import type { CommandItem } from "@/types/content";
+
+export function CommandPalette({ commands }: { commands: CommandItem[] }) {
   const { commandOpen, setCommandOpen } = useSite();
 
   useEffect(() => {
@@ -28,18 +26,17 @@ export function CommandPalette() {
 
   return (
     <AnimatePresence>
-      {commandOpen ? <Palette onClose={() => setCommandOpen(false)} /> : null}
+      {commandOpen ? <Palette commands={commands} onClose={() => setCommandOpen(false)} /> : null}
     </AnimatePresence>
   );
 }
 
-function Palette({ onClose }: { onClose: () => void }) {
+function Palette({ commands, onClose }: { commands: CommandItem[]; onClose: () => void }) {
   const [query, setQuery] = useState("");
   const [index, setIndex] = useState(0);
   const router = useRouter();
   const { toggleTheme } = useSite();
 
-  const { commands } = useContent();
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
     if (!q) return commands;
@@ -61,16 +58,6 @@ function Palette({ onClose }: { onClose: () => void }) {
     }
     if (external || href.startsWith("http") || href.startsWith("mailto:")) {
       window.open(href, "_blank", "noopener,noreferrer");
-      return;
-    }
-    const section = homeSectionFromHref(href);
-    if (section) {
-      if (isHomeShellPath(window.location.pathname)) goToHomeSection(section);
-      else router.push(section.path);
-      return;
-    }
-    if (href.startsWith("#")) {
-      scrollToSection(href);
       return;
     }
     if (href === BLOG_PATH) {
@@ -104,9 +91,7 @@ function Palette({ onClose }: { onClose: () => void }) {
         data-lenis-prevent
       >
         <div className="flex items-center gap-3 border-b border-line px-4">
-          <span className="font-mono text-[10px] tracking-[0.18em] text-subtle uppercase">
-            Search
-          </span>
+          <span className="font-mono text-[10px] tracking-[0.18em] text-subtle uppercase">Search</span>
           <input
             autoFocus
             value={query}
@@ -144,9 +129,7 @@ function Palette({ onClose }: { onClose: () => void }) {
               <li key={command.id}>
                 <button
                   type="button"
-                  onClick={() =>
-                    run(command.href, "external" in command ? command.external : false)
-                  }
+                  onClick={() => run(command.href, "external" in command ? command.external : false)}
                   onMouseEnter={() => setIndex(i)}
                   className={`flex w-full min-w-0 items-center justify-between gap-3 rounded-xl px-3 py-2.5 text-left transition-colors ${
                     i === activeIndex ? "bg-fg/8 text-fg" : "text-muted hover:bg-fg/5"

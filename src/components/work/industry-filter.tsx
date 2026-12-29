@@ -15,12 +15,14 @@ export function IndustryFilter({
   value,
   onChange,
   industries,
+  total,
 }: {
   value: string | "all";
   onChange: (value: string | "all") => void;
   industries: IndustryFilterOption[];
+  total:number;
 }) {
-  const total = industries.reduce((sum, industry) => sum + industry.count, 0);
+
 
   return (
     <div

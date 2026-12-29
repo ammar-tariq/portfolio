@@ -1,13 +1,15 @@
 # Portfolio
 
-Full-stack personal site: Next.js 16, MongoDB Atlas, Cloudinary, and a GitHub-gated `/admin` dashboard. All site content lives in MongoDB — not in this repo. Project screenshots are not stored in Git.
+A Next.js 16 portfolio for clients and recruiters. `/` leads to services, work and contact. `/engineering` is the CV destination and `/resume` is the printable résumé. The app uses MongoDB, Cloudinary and a GitHub-gated admin dashboard.
 
-## Run locally
+For a public preview with fallback data, run `npm ci` and `npm run dev` from a checkout without credentials. See [launch and verification](docs/portfolio-launch.md) for mail, analytics, CV links, local browser tests and CMS review.
+
+## Run with a development database
 
 1. Copy `.env.example` to `.env` (only this file — do not create `.env.local`).
 2. Fill credentials (see [CREDENTIALS.md](CREDENTIALS.md) for every key). Minimum: `MONGODB_URI`, `AUTH_SECRET` (`openssl rand -base64 32`), GitHub OAuth app credentials, `ADMIN_GITHUB_LOGIN`, and Cloudinary keys.
 3. GitHub OAuth callback for local: `http://localhost:3000/api/auth/callback/github`.
-4. Seed the database, then run:
+4. Seed only an empty development database. Skip the seed command for existing content.
 
 ```bash
 npm install
@@ -21,9 +23,9 @@ Content is served from MongoDB. `npm run seed` restores from a private snapshot 
 
 ## Dashboard
 
-`/admin` is GitHub OAuth, allowlisted to `ADMIN_GITHUB_LOGIN`. From there you can edit projects, experience, skills, philosophy, architecture, about/social, SEO (including Google Search Console / Bing verification tokens), discover jobs (`/admin/jobs`), and view first-party analytics (page, referrer, country/city from IP — no browser location permission).
+`/admin` is GitHub OAuth, allowlisted to `ADMIN_GITHUB_LOGIN`. From there you can edit projects, experience, skills, philosophy, architecture, about/social, SEO (including Google Search Console / Bing verification tokens), discover jobs (`/admin/jobs`), and build tagged links and view first-party analytics by campaign, landing page, referring domain, approximate location and contact action.
 
-Share previews (WhatsApp, iMessage, Slack, Discord, LinkedIn, X, Telegram) use Open Graph tags and a Cloudinary `1200×630` JPEG. Paste your Search Console verification token under **SEO**, then submit `https://your-domain.com/sitemap.xml`.
+Share previews use Open Graph tags with a 1200 × 630 page-specific image or a configured override. Paste your Search Console verification token under **SEO**, then submit `https://your-domain.com/sitemap.xml`.
 
 ## Production
 
@@ -33,12 +35,12 @@ See [DEPLOYMENT.md](DEPLOYMENT.md) for environment variables, GitHub secrets, an
 
 GitHub OAuth callback: `https://your-domain.com/api/auth/callback/github`.
 
-Project images live on Cloudinary. They are not in this repo. Git history of older commits may still contain `public/projects/` until you rewrite history (force-push) if you want that gone too.
+Cloudinary holds the original project images. The small derivatives in `public/portfolio` support the animated showcase and gallery fallbacks. Review usage rights before release. Git history of older commits may still contain `public/projects/` until you rewrite history (force-push) if you want that gone too.
 
 ## Colors
 
 
-The whole site is token-driven. Edit `src/app/globals.css`.
+Shared tokens live in `src/app/globals.css`. The Midnight hero and Cobalt showcase use `src/components/midnight/hero.css`. The rest of the public layout uses `src/components/midnight/folio.css`.
 
 - `:root` — dark theme (default)
 - `html.light` — light theme
@@ -55,27 +57,18 @@ The ones that matter most:
 
 Tailwind classes like `bg-bg`, `text-fg`, `text-accent` map to these in the `@theme inline` block. Change the CSS variables; you rarely need to touch components.
 
-A few extras if the accent still looks off after a palette swap:
+## Interactions
 
-- `.spot` in `globals.css` — cursor follow glow (hardcoded rgba)
-- `src/components/spatial/spatial-scene.tsx` — 3D lights / dust
-- `src/components/spatial/models/atom.tsx` — orbit ring colors
-- `src/app/layout.tsx` — `themeColor` in the viewport export
-
-Electron labels in the atom use brand colors (React blue, Node green, etc.). Leave those unless you want them to match the site accent too.
-
-Fonts are in `src/app/layout.tsx` (Geist, Geist Mono, Instrument Serif).
-
-## Notes
-
-- `⌘K` / `Ctrl+K` opens the command palette.
-- Press `` ` `` for a small terminal easter egg.
-- Custom cursor is desktop / fine-pointer only and respects `prefers-reduced-motion`.
-- The 3D hero is skipped on touch devices and when reduced motion is requested.
+- Use ⌘K or Ctrl+K on the portfolio pages to open the command palette.
+- The canvas renderer in `src/components/midnight/sculpture.ts` loads on demand. Pointer input changes its rotation. Enter, Space or a tap triggers a pulse. Pause and reduced motion also stop the floating phones.
+- A static illustration keeps the introduction visible before JavaScript loads and with reduced motion enabled. The project carousel advances on request.
+- The public pages use system fonts. The theme control is in the footer.
 
 ---
 
-## Agent prompt
+## Original design prompt (historical reference)
+
+The following describes the previous design and remains here for reference.
 
 Copy this into Cursor / Claude / Codex if you want a similar site — a variation of this one, not a generic template. Fill in the bracketed bits. Swap the accent and the atom labels; keep the system.
 

@@ -1,3 +1,4 @@
+import { guides, specialistServices } from "@/data/resources";
 import type { SiteContent } from "@/types/content";
 import { siteUrlFrom } from "@/lib/seo";
 import { publicProjects } from "@/lib/project-helpers";
@@ -35,7 +36,7 @@ export function llmsText(content: SiteContent) {
       ]
         .filter(Boolean)
         .join(" · ");
-      return `- [${project.seoLabel}](${siteUrl}/work/${project.slug}): ${project.seoDescription} Technologies: ${project.technologies.join(", ")}.${
+      return `- [${project.title}](${siteUrl}/work/${project.slug}): ${project.seoDescription} Technologies: ${project.technologies.join(", ")}.${
         project.outcome ? ` Outcome: ${project.outcome}` : ""
       }${links ? ` (${links})` : ""}`;
     })
@@ -66,14 +67,17 @@ ${current ? `- Current role: ${current.role} at ${current.company} (${current.pe
 
 - Resume: ${siteUrl}/resume
 - Services: ${siteUrl}/services
+- Guides: ${siteUrl}/guides
+${specialistServices.map((s) => "- " + s.title + ": " + siteUrl + "/services/" + s.slug).join("\n")}
+${guides.map((g) => "- " + g.title + ": " + siteUrl + "/guides/" + g.slug).join("\n")}
 - About: ${siteUrl}/about
-- Portfolio: ${siteUrl}/portfolio
-- Experience: ${siteUrl}/experience
-- Skills: ${siteUrl}/skills
+- Engineering and hiring: ${siteUrl}/engineering
+- Experience: ${siteUrl}/engineering#experience
+- Skills: ${siteUrl}/engineering#skills
 - Portfolio: ${siteUrl}/work
-- Architecture: ${siteUrl}/architecture
-- AI: ${siteUrl}/ai
-- Philosophy: ${siteUrl}/philosophy
+- Architecture: ${siteUrl}/engineering#architecture
+- AI: ${siteUrl}/services#ai
+- Philosophy: ${siteUrl}/about#approach
 - Contact: ${siteUrl}/contact
 - Full text: ${siteUrl}/llms-full.txt
 - GitHub: ${social.github}
@@ -128,15 +132,22 @@ export function llmsFullText(content: SiteContent) {
   const studies = projects
     .map((project) => {
       const parts = [
-        `## ${project.seoLabel}`,
+        `## ${project.title}`,
         `URL: ${siteUrl}/work/${project.slug}`,
         project.year ? `Year: ${project.year}` : "",
         `Role: ${project.role}`,
+        ...experience
+          .filter((job) => job.projects.includes(project.slug))
+          .map((job) => "Team: " + job.company),
+        `Technical evidence: ${siteUrl}/work/${project.slug}#engineering`,
+        ...[project.liveUrl, project.appStoreUrl, project.webUrl].filter(Boolean),
         project.seoDescription,
         project.description,
         project.challenge ? `Challenge: ${project.challenge}` : "",
         project.solution ? `Solution: ${project.solution}` : "",
-        project.architecture.length ? `Architecture:\n${project.architecture.map((item) => `- ${item}`).join("\n")}` : "",
+        project.architecture.length
+          ? `Architecture:\n${project.architecture.map((item) => `- ${item}`).join("\n")}`
+          : "",
         project.engineering?.length
           ? `Engineering:\n${project.engineering.map((item) => `- ${item}`).join("\n")}`
           : "",
@@ -166,6 +177,16 @@ export function llmsFullText(content: SiteContent) {
 > Factual record of ${profile.name}, ${profile.title}, ${profile.location}. Index: ${siteUrl}/llms.txt
 
 ${profile.summary}
+
+${clientOffer.pitch}
+
+- Build or repair an app: ${siteUrl}/services
+- Owner guides: ${siteUrl}/guides
+${specialistServices.map((s) => "- " + s.title + ": " + siteUrl + "/services/" + s.slug + " — " + s.description).join("\n")}
+${guides.map((g) => "- " + g.title + ": " + siteUrl + "/guides/" + g.slug + " — " + g.description).join("\n")}
+- Engineering portfolio: ${siteUrl}/engineering
+- Public CV: ${siteUrl}/resume
+- Contact: ${siteUrl}/contact
 
 ## Experience
 

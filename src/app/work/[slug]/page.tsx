@@ -1,259 +1,228 @@
-import type { Metadata } from "next";
-import { notFound } from "next/navigation";
+import { Up } from "@/components/midnight/up";
 import Link from "next/link";
-import { Apple, ArrowUpRight, Braces, Check, Globe, Layers, Lightbulb, Store, TriangleAlert, Wrench } from "lucide-react";
-import { GitHubIcon } from "@/components/ui/brand-icons";
-import { industryIcon, techIcon } from "@/lib/marks";
-import { RemoteImage } from "@/components/ui/remote-image";
+import { notFound } from "next/navigation";
+import { SiteShell } from "@/components/providers/site-shell";
+import { AdminViewerProvider } from "@/components/providers/admin-viewer";
+import { Actions, Architecture, Intro, Section, Team, Row } from "@/components/midnight/shared";
+import { ProjectMedia } from "@/components/work/project-screenshots";
+import { ProjectView } from "@/components/analytics/project-view";
 import { JsonLd } from "@/components/seo/json-ld";
 import { projectGraphJsonLd, routeMetadata } from "@/lib/seo";
-import { ProjectHero } from "@/components/work/project-hero";
-import { ProjectMedia } from "@/components/work/project-screenshots";
-import { ButtonLink } from "@/components/ui/button";
-import { Reveal } from "@/components/ui/reveal";
-import { Container } from "@/components/ui/section";
 import { getPublicProject, getSiteContentForParams } from "@/lib/content";
-import { industryLabels, projectLiveLabel, publicProjects, relatedProjects } from "@/lib/project-helpers";
-import { coverImage } from "@/lib/project-media";
-import { ContentProvider } from "@/components/providers/content-provider";
-import { ProjectView } from "@/components/analytics/project-view";
-import { serviceAnchorForTechnology } from "@/lib/services";
+import { projectLiveLabel, publicProjects, relatedProjects } from "@/lib/project-helpers";
+import { allScreenshots } from "@/lib/project-media";
 
-export const dynamicParams = true;
-
+type Props = { params: Promise<{ slug: string }> };
 export async function generateStaticParams() {
-  const content = await getSiteContentForParams();
-  return publicProjects(content.projects).map((project) => ({ slug: project.slug }));
+  return publicProjects((await getSiteContentForParams()).projects).map(({ slug }) => ({ slug }));
 }
-
-export async function generateMetadata({
-  params,
-}: {
-  params: Promise<{ slug: string }>;
-}): Promise<Metadata> {
-  const { slug } = await params;
-  const result = await getPublicProject(slug);
+export async function generateMetadata({ params }: Props) {
+  const result = await getPublicProject((await params).slug);
   if (!result) return { title: "Not found", robots: { index: false, follow: false } };
-  const { project, content } = result;
+  const { project: p, content } = result;
   return routeMetadata(content, {
-    title: `${project.seoLabel} — case study`,
-    description: project.seoDescription,
-    path: `/work/${project.slug}`,
+    title:
+      p.slug === "flagship-towing"
+        ? "Flagship Towing | Member App and Admin Dashboard"
+        : p.title + " | " + p.seoLabel,
+    description: p.seoDescription,
+    path: "/work/" + p.slug,
     type: "article",
-    ogTitle: `${project.seoLabel} — ${content.profile.name}`,
-    imageSource: coverImage(project) ?? content.seo.defaultOgImage,
-    imageAlt: project.seoLabel,
-    keywords: [
-      content.profile.name,
-      "case study",
-      ...(project.technologies.some((tech) => /react native/i.test(tech))
-        ? ["React Native full-stack", "React Native case study"]
-        : []),
-      ...industryLabels(project, content.industries),
-      project.seoLabel,
-      ...project.technologies,
-    ],
-    modifiedTime: project.updatedAt,
+    imageSource: p.ogImage,
+    imageAlt: p.title,
+    modifiedTime: p.updatedAt,
+    keywords: [p.title, ...p.technologies],
   });
 }
-
-export default async function WorkPage({
-  params,
-}: {
-  params: Promise<{ slug: string }>;
-}) {
-  const { slug } = await params;
-  const result = await getPublicProject(slug);
+export default async function CaseStudy({ params }: Props) {
+  const result = await getPublicProject((await params).slug);
   if (!result) notFound();
-  const { project, content } = result;
-  const related = relatedProjects(project, content.projects);
-
+  const { project: p, content } = result;
+  const flagship = p.slug === "flagship-towing";
+  const related = relatedProjects(p, content.projects);
+  const media = allScreenshots(p).length || p.video || p.videoUrl;
   return (
-    <ContentProvider content={content}>
-      <div className="min-h-svh bg-bg pb-20">
-        <JsonLd data={projectGraphJsonLd(content, project)} />
-        <ProjectView slug={project.slug} />
-        <ProjectHero
-          project={project}
-          backHref="/portfolio"
-          backLabel={`Back to ${content.profile.firstName}`}
-        />
-        <Container className="pt-10">
-          <Reveal>
-          <p className="max-w-2xl text-lg text-muted">{project.description}</p>
-          <div className="mt-6 flex flex-wrap gap-3">
-            {project.github ? (
-              <ButtonLink href={project.github} variant="ghost">
-                <GitHubIcon className="h-3.5 w-3.5" /> GitHub <ArrowUpRight className="h-4 w-4" />
-              </ButtonLink>
-            ) : null}
-            {project.liveUrl ? (
-              <ButtonLink href={project.liveUrl} variant="ghost">
-                <Store className="h-3.5 w-3.5" aria-hidden /> {projectLiveLabel(project)} <ArrowUpRight className="h-4 w-4" />
-              </ButtonLink>
-            ) : null}
-            {project.appStoreUrl ? (
-              <ButtonLink href={project.appStoreUrl} variant="ghost">
-                <Apple className="h-3.5 w-3.5" aria-hidden /> App Store <ArrowUpRight className="h-4 w-4" />
-              </ButtonLink>
-            ) : null}
-            {project.webUrl ? (
-              <ButtonLink href={project.webUrl} variant="ghost">
-                <Globe className="h-3.5 w-3.5" aria-hidden /> {project.webLabel ?? "Web"} <ArrowUpRight className="h-4 w-4" />
-              </ButtonLink>
-            ) : null}
+    <SiteShell
+      content={content}
+      intro={
+        <Intro
+          back
+          heading={p.title}
+          copy={p.tagline}
+          aside={
+            <>
+              <h2>Inside this case study</h2>
+              <Row href="#overview" title="Overview" hint="The customer journey and release" />
+              <Row href="#engineering" title="Engineering" hint={p.technologies.join(" · ")} />
+              {media ? <Row href="#screens" title="Product tour" hint="Screens and media" /> : null}
+            </>
+          }
+        >
+          <p>
+            <Team content={content} project={p} />
+          </p>
+          <div className="at-social">
+            {p.liveUrl && <a href={p.liveUrl}>{projectLiveLabel(p)} <Up /></a>}
+            {p.appStoreUrl && <a href={p.appStoreUrl}>App Store <Up /></a>}
+            {p.webUrl && <a href={p.webUrl}>{p.webLabel || "Website"} <Up /></a>}
+            {p.github && <a href={p.github}>GitHub <Up /></a>}
           </div>
-          </Reveal>
-          <ProjectMedia project={project} heading="h2" />
-          {project.challenge || project.solution ? (
-            <div className="mt-14 grid gap-4 md:grid-cols-2">
-              {project.challenge ? (
-                <Reveal>
-                  <div className="glass-quiet h-full rounded-2xl border p-5 md:p-6">
-                    <h2 className="inline-flex items-center gap-2 font-mono text-[11px] tracking-[0.22em] text-accent uppercase">
-                      <TriangleAlert className="h-3.5 w-3.5" aria-hidden />
-                      Challenge
-                    </h2>
-                    <p className="mt-4 leading-relaxed text-muted">{project.challenge}</p>
-                  </div>
-                </Reveal>
-              ) : null}
-              {project.solution ? (
-                <Reveal delay={0.06}>
-                  <div className="glass-quiet h-full rounded-2xl border p-5 md:p-6">
-                    <h2 className="inline-flex items-center gap-2 font-mono text-[11px] tracking-[0.22em] text-accent uppercase">
-                      <Lightbulb className="h-3.5 w-3.5" aria-hidden />
-                      Solution
-                    </h2>
-                    <p className="mt-4 leading-relaxed text-muted">{project.solution}</p>
-                  </div>
-                </Reveal>
-              ) : null}
-            </div>
-          ) : null}
-          {project.architecture.length > 0 ? (
-            <section className="glass-quiet mt-14 rounded-2xl border p-5 md:p-6">
-              <h2 className="inline-flex items-center gap-2 font-mono text-[11px] tracking-[0.22em] text-accent uppercase">
-                <Layers className="h-3.5 w-3.5" aria-hidden />
-                Architecture
-              </h2>
-              <ul className="mt-5 border-t border-line">
-                {project.architecture.map((item, i) => (
-                  <li key={item} className="border-b border-line">
-                    <Reveal delay={i * 0.045}>
-                      <p className="py-3 text-sm text-muted">
-                        <span className="meta-label mr-3 text-accent">
-                          {String(i + 1).padStart(2, "0")}
-                        </span>
-                        {item}
-                      </p>
-                    </Reveal>
-                  </li>
-                ))}
-              </ul>
-            </section>
-          ) : null}
-          {project.engineering && project.engineering.length > 0 ? (
-            <section className="glass-quiet mt-14 rounded-2xl border p-5 md:p-6">
-              <h2 className="inline-flex items-center gap-2 font-mono text-[11px] tracking-[0.22em] text-accent uppercase">
-                <Wrench className="h-3.5 w-3.5" aria-hidden />
-                Engineering challenges
-              </h2>
-              <ul className="mt-5 space-y-3">
-                {project.engineering.map((item, index) => (
-                  <li key={item}>
-                    <Reveal delay={index * 0.05}>
-                      <p className="border-l border-accent/40 pl-4 text-muted">{item}</p>
-                    </Reveal>
-                  </li>
-                ))}
-              </ul>
-            </section>
-          ) : null}
-          <section className="glass-quiet mt-14 rounded-2xl border p-5 md:p-6">
-            <h2 className="inline-flex items-center gap-2 font-mono text-[11px] tracking-[0.22em] text-accent uppercase">
-              <Braces className="h-3.5 w-3.5" aria-hidden />
-              Technologies
-            </h2>
-            <p className="mt-5 flex max-w-[var(--read)] flex-wrap gap-x-3 gap-y-2 text-sm text-fg/85">
-              {project.technologies.map((tech) => {
-                const Icon = techIcon(tech);
-                const anchor = serviceAnchorForTechnology(tech);
-                const body = (
-                  <>
-                    <Icon className="h-3.5 w-3.5 text-accent" aria-hidden />
-                    {tech}
-                  </>
-                );
-                return anchor ? (
-                  <Link key={tech} href={`/services#${anchor}`} className="inline-flex items-center gap-1.5 link-underline">
-                    {body}
-                  </Link>
-                ) : (
-                  <span key={tech} className="inline-flex items-center gap-1.5">
-                    {body}
-                  </span>
-                );
-              })}
+          <Actions
+            primary="Discuss a similar project"
+            secondary="Discuss a role"
+            next="/contact?intent=role"
+          />
+        </Intro>
+      }
+    >
+      <JsonLd data={projectGraphJsonLd(content, p)} />
+      <ProjectView slug={p.slug} />
+      <Section id="overview" label="Overview" title={flagship ? "From signup to help on the water" : p.title}>
+        <p>{p.description}</p>
+        {p.challenge && (
+          <article>
+            <h3>The problem</h3>
+            <p>{p.challenge}</p>
+          </article>
+        )}
+        {p.solution && (
+          <article>
+            <h3>What I worked on</h3>
+            <p>{p.solution}</p>
+          </article>
+        )}
+        {p.outcome && (
+          <article>
+            <h3>Delivery</h3>
+            <p>{p.outcome}</p>
+          </article>
+        )}
+      </Section>
+      {p.slug === "icatm" && (
+        <Section label="Catalog walkthrough" title="How a pump becomes a stock record">
+          <p>
+            Two technicians can describe the same spare part in different words. In iCATM the mobile interface
+            guides both through the same set of fields.
+          </p>
+          <ol className="steps">
+            <li>
+              <h3>Category</h3>
+              <p>Browse the equipment catalog or search within the current group.</p>
+            </li>
+            <li>
+              <h3>Noun</h3>
+              <p>Choose the type of part, such as a pump.</p>
+            </li>
+            <li>
+              <h3>Modifier</h3>
+              <p>Distinguish a centrifugal pump from a booster pump.</p>
+            </li>
+            <li>
+              <h3>Attributes</h3>
+              <p>Enter the part specifications, stock number and location using the matching template.</p>
+            </li>
+          </ol>
+          <p>I built the React Native screens and connected them to the catalog and authentication APIs.</p>
+        </Section>
+      )}
+      {p.slug === "soundseen" && (
+        <Section label="Listener journey" title="From artist search to a live show">
+          <p>
+            A listener discovers a local artist, opens their profile and checks upcoming shows. The artist can
+            claim that profile, publish a listing and receive support through Stripe.
+          </p>
+          <article>
+            <h3>What changes between screens</h3>
+            <p>
+              I used React Navigation for the flow between listings and profiles, and RTK Query to cache
+              artist and show data from the API. A listener can revisit a profile, but the schedule may have
+              changed since their last visit.
             </p>
-            <p className="mt-4 text-sm text-muted">
-              <Link href="/services" className="link-underline text-fg">
-                Services
-              </Link>{" "}
-              groups React Native, React, Node.js, and AI work.{" "}
-              <Link href="/contact" className="link-underline text-fg">
-                Contact {content.profile.firstName}
-              </Link>{" "}
-              about a similar project.
+          </article>
+          <article>
+            <h3>A case to check before release</h3>
+            <p>
+              Move a show to a new time, then reopen the artist from a saved search. Check that the listing
+              and the artist profile agree after a refresh, including after a lost connection.
             </p>
-          </section>
-          {project.outcome ? (
-            <Reveal>
-              <section className="glass-quiet mt-14 rounded-2xl border p-5 md:p-6">
-                <h2 className="inline-flex items-center gap-2 font-mono text-[11px] tracking-[0.22em] text-accent uppercase">
-                  <Check className="h-3.5 w-3.5" aria-hidden />
-                  Outcome
-                </h2>
-                <p className="mt-4 text-lg leading-relaxed">{project.outcome}</p>
-              </section>
-            </Reveal>
-          ) : null}
-          {related.length > 0 ? (
-            <Reveal>
-              <section className="glass-quiet mt-14 rounded-2xl border p-5 md:p-6">
-                <h2 className="inline-flex items-center gap-2 font-mono text-[11px] tracking-[0.22em] text-accent uppercase">
-                  <ArrowUpRight className="h-3.5 w-3.5" aria-hidden />
-                  More in the portfolio
-                </h2>
-                <ul className="mt-5 space-y-2">
-                  {related.map((item) => {
-                    const industryId = item.industries[0];
-                    const Industry = industryId ? industryIcon(industryId) : ArrowUpRight;
-                    return (
-                      <li key={item.slug}>
-                        <Link href={`/work/${item.slug}`} className="flex items-center gap-3 rounded-xl px-2 py-2 transition-colors duration-[var(--dur)] hover:bg-fg/5">
-                          {item.logo ? (
-                            <span className="relative h-10 w-10 shrink-0 overflow-hidden rounded-lg border border-line">
-                              <RemoteImage src={item.logo} alt="" fill sizes="40px" className="object-cover" />
-                            </span>
-                          ) : (
-                            <Industry className="h-4 w-4 shrink-0 text-accent" aria-hidden />
-                          )}
-                          <span className="min-w-0">
-                            <span className="block text-fg">{item.title}</span>
-                            <span className="block truncate text-sm text-muted">{item.tagline}</span>
-                          </span>
-                          <ArrowUpRight className="ml-auto h-4 w-4 shrink-0 text-accent" aria-hidden />
-                        </Link>
-                      </li>
-                    );
-                  })}
-                </ul>
-              </section>
-            </Reveal>
-          ) : null}
-        </Container>
-      </div>
-    </ContentProvider>
+          </article>
+        </Section>
+      )}
+      {media ? (
+        <section id="screens" className="project-media">
+          <span className="folio-label">{p.title} / Product tour</span>
+          <AdminViewerProvider>
+            <ProjectMedia project={p} heading="h2" />
+          </AdminViewerProvider>
+        </section>
+      ) : null}
+      <Section
+        id="engineering"
+        label="Engineering"
+        title={flagship ? "A single membership record" : "Technical decisions"}
+      >
+        {flagship && (
+          <>
+            <Architecture />
+            <p>
+              The signup site, member app and staff tools all read the same membership through a shared API.
+              Separate records would let each client evolve independently, but a change made by staff could
+              take time to reach a boater’s phone.
+            </p>
+            <article>
+              <h3>A failure case to test</h3>
+              <p>
+                What happens when a boater loses signal after a renewal? I would check that the app
+                distinguishes unavailable data from an expired membership and keeps emergency contact options
+                accessible.
+              </p>
+            </article>
+            <article>
+              <h3>What I’d improve</h3>
+              <p>
+                Show when coverage was last checked and give members a clear way to retry after reconnecting.
+              </p>
+            </article>
+          </>
+        )}
+        <article>
+          <h3>My role</h3>
+          <p>
+            <Team project={p} content={content} />
+          </p>
+          {p.engineering?.map((line) => (
+            <p key={line}>{line}</p>
+          ))}
+        </article>
+        {p.architecture.length > 0 && (
+          <article>
+            <h3>System design</h3>
+            <ul>
+              {p.architecture.map((line) => (
+                <li key={line}>{line}</li>
+              ))}
+            </ul>
+          </article>
+        )}
+        <article>
+          <h3>Technology</h3>
+          <p>{p.technologies.join(" · ")}</p>
+        </article>
+        <div className="folio-links">
+          <Link href="/engineering">Engineering portfolio →</Link>
+          <Link href="/services">Services →</Link>
+        </div>
+      </Section>
+      {related.length > 0 && (
+        <Section label="More work" title="Related projects">
+          {related.map((other) => (
+            <Link className="folio-row" key={other.slug} href={"/work/" + other.slug}>
+              <strong>{other.title} <Up /></strong>
+              <span>{other.tagline}</span>
+            </Link>
+          ))}
+        </Section>
+      )}
+    </SiteShell>
   );
 }

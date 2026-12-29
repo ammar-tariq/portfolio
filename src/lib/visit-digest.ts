@@ -38,7 +38,7 @@ export async function maybeSendDailyDigest(): Promise<{ sent: boolean }> {
     .map((row) => `${row.country} (${row.count})`)
     .join(", ");
   const title = "Today on the site";
-  const body = [`${stats.uniques} visitors · ${stats.views} views`, places].filter(Boolean).join(" · ");
+  const body = [`${stats.uniques} daily network IDs · ${stats.views} views`, places].filter(Boolean).join(" · ");
 
   let delivered = false;
   if (hasFirebaseMessaging()) {
@@ -62,7 +62,7 @@ export async function maybeSendDailyDigest(): Promise<{ sent: boolean }> {
       const text = [
         `Daily summary for ${siteHost()} (${today}, ${timeZone}).`,
         "",
-        `Unique visitors: ${stats.uniques}`,
+        `Daily network IDs: ${stats.uniques}`,
         `Page views: ${stats.views}`,
         places ? `Countries: ${places}` : "",
         pages ? `\nPages:\n${pages}` : "",

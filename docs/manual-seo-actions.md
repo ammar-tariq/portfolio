@@ -5,8 +5,8 @@ Only items that cannot be finished in the repository. Search Console and Bing We
 ## Google
 
 - After this change is deployed, open URL Inspection for `https://ammartariq.com/` and `https://ammartariq.com/services`. Request indexing for `/services` (new) and for the homepage if the title or description changed.
-- Confirm the live homepage title is `Ammar Tariq | Software Engineer | React Native, React & Node.js`. Site content is cached for about two minutes after the settings update.
-- Google Analytics events are sent only if `GA_MEASUREMENT_ID` or `GTM_CONTAINER_ID` is already set. In GA4 Admin → Events, you can mark these as key events if you want them in conversion reports: `hire_me_click`, `email_click`, `linkedin_click`, `github_click`, `contact_click`, `resume_click`, `resume_download`, `project_view`. Nothing else is required for them to be collected.
+- Confirm the live homepage title is `App Developer for Service Businesses — Ammar Tariq`. Site content is cached for about two minutes after the settings update.
+- If Google reporting is configured, verify the custom events in [the launch checks](portfolio-launch.md). Review `contact_sent` separately from clicks and `resume_print` separately from downloads.
 - FAQ rich results are often not shown for personal sites. The questions are on the page for people and crawlers either way.
 
 ## Bing

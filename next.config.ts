@@ -15,6 +15,20 @@ const nextConfig: NextConfig = {
     "pdf-lib",
     "playwright",
   ],
+  devIndicators: false,
+  async redirects() {
+    return [
+      ["/portfolio", "/work"],
+      ["/work/icatm-inventory-cataloging", "/work/icatm"],
+      ["/skills", "/engineering#skills"],
+      ["/experience", "/engineering#experience"],
+      ["/architecture", "/engineering#architecture"],
+      ["/open-source", "/engineering#open-source"],
+      ["/ai", "/services#ai"],
+      ["/identity", "/about"],
+      ["/philosophy", "/about#approach"],
+    ].map(([source, destination]) => ({ source, destination, permanent: true }));
+  },
   async headers() {
     return [
       {

@@ -1,13 +1,18 @@
 import { connectDb } from "@/lib/db";
 import { hasMongo, siteHost } from "@/lib/env";
 import { homeSectionFromPathname } from "@/lib/home-sections";
-import { PageViewModel, ProjectModel } from "@/models";
+import { referringHost } from "@/lib/attribution";
+import { OutcomeModel, PageViewModel, ProjectModel } from "@/models";
 
 export { isPrivateIp } from "@/lib/client-ip";
 
 export type AnalyticsSummary = {
   views: number;
   uniques: number;
+  entries: number;
+  campaigns: { source: string; medium: string; campaign: string; landing: string; count: number }[];
+  outcomes: { event: string; method: string; source: string; campaign: string; count: number }[];
+  regions: { region: string; country: string; count: number }[];
   pages: { path: string; label: string; count: number }[];
   referrers: { referrer: string; count: number }[];
   countries: { country: string; count: number }[];
@@ -26,23 +31,19 @@ function ownHosts(requestHost?: string) {
     }
   }
   if (requestHost) {
-    hosts.add(requestHost.replace(/^www\./, "").split(":")[0].toLowerCase());
+    hosts.add(
+      requestHost
+        .replace(/^www\./, "")
+        .split(":")[0]
+        .toLowerCase(),
+    );
   }
   return hosts;
 }
 
 export function normalizeReferrer(raw: string, requestHost?: string) {
-  const value = raw.trim();
-  if (!value) return "";
-  const hosts = ownHosts(requestHost);
-  try {
-    const url = new URL(value);
-    const host = url.hostname.replace(/^www\./, "").toLowerCase();
-    if (hosts.has(host)) return "";
-    return host;
-  } catch {
-    return value.slice(0, 200);
-  }
+  const domain = referringHost(raw);
+  return ownHosts(requestHost).has(domain) ? "" : domain;
 }
 
 function mergeCounts(rows: { key: string; count: number }[]) {
@@ -50,14 +51,14 @@ function mergeCounts(rows: { key: string; count: number }[]) {
   for (const row of rows) {
     map.set(row.key, (map.get(row.key) ?? 0) + row.count);
   }
-  return [...map.entries()]
-    .map(([key, count]) => ({ key, count }))
-    .sort((a, b) => b.count - a.count);
+  return [...map.entries()].map(([key, count]) => ({ key, count })).sort((a, b) => b.count - a.count);
 }
 
 export function pageLabel(path: string, titles: Map<string, string>) {
   if (path === "/") return "Home";
   if (path === "/work") return "Portfolio";
+  if (path === "/engineering") return "Engineering";
+  if (path === "/services") return "Services";
   if (path === "/resume") return "Resume";
   if (path === "/blog") return "Blogs";
   const section = homeSectionFromPathname(path);
@@ -84,9 +85,7 @@ export function localHour(timeZone: string, date = new Date()) {
 
 export function localDayStart(timeZone: string, date = new Date()) {
   const hour = localHour(timeZone, date);
-  const minute = Number(
-    new Intl.DateTimeFormat("en-US", { timeZone, minute: "numeric" }).format(date),
-  );
+  const minute = Number(new Intl.DateTimeFormat("en-US", { timeZone, minute: "numeric" }).format(date));
   return new Date(date.getTime() - (hour * 60 + minute) * 60 * 1000);
 }
 
@@ -98,6 +97,10 @@ export async function getAnalyticsSince(since: Date): Promise<AnalyticsSummary> 
   const empty: AnalyticsSummary = {
     views: 0,
     uniques: 0,
+    entries: 0,
+    campaigns: [],
+    outcomes: [],
+    regions: [],
     pages: [],
     referrers: [],
     countries: [],
@@ -108,7 +111,19 @@ export async function getAnalyticsSince(since: Date): Promise<AnalyticsSummary> 
   await connectDb();
   const match = { createdAt: { $gte: since } };
 
-  const [views, uniqueDocs, pages, referrers, countries, cities, projects] = await Promise.all([
+  const [
+    views,
+    uniqueDocs,
+    pages,
+    referrers,
+    countries,
+    cities,
+    projects,
+    entries,
+    campaigns,
+    outcomes,
+    regions,
+  ] = await Promise.all([
     PageViewModel.countDocuments(match),
     PageViewModel.distinct("visitorHash", match),
     PageViewModel.aggregate([
@@ -136,6 +151,56 @@ export async function getAnalyticsSince(since: Date): Promise<AnalyticsSummary> 
       { $limit: 40 },
     ]),
     ProjectModel.find().select("slug title").lean(),
+    PageViewModel.countDocuments({ ...match, entry: true }),
+    PageViewModel.aggregate([
+      { $match: { ...match, entry: true } },
+      {
+        $group: {
+          _id: { source: "$source", medium: "$medium", campaign: "$campaign", landing: "$landing" },
+          count: { $sum: 1 },
+        },
+      },
+      { $sort: { count: -1 } },
+      { $limit: 40 },
+      {
+        $project: {
+          _id: 0,
+          source: "$_id.source",
+          medium: "$_id.medium",
+          campaign: "$_id.campaign",
+          landing: "$_id.landing",
+          count: 1,
+        },
+      },
+    ]),
+    OutcomeModel.aggregate([
+      { $match: match },
+      {
+        $group: {
+          _id: { source: "$source", campaign: "$campaign", event: "$event", method: "$method" },
+          count: { $sum: 1 },
+        },
+      },
+      { $sort: { count: -1 } },
+      { $limit: 40 },
+      {
+        $project: {
+          _id: 0,
+          event: "$_id.event",
+          method: "$_id.method",
+          source: "$_id.source",
+          campaign: "$_id.campaign",
+          count: 1,
+        },
+      },
+    ]),
+    PageViewModel.aggregate([
+      { $match: { ...match, region: { $type: "string", $ne: "" } } },
+      { $group: { _id: { region: "$region", country: "$country" }, count: { $sum: 1 } } },
+      { $sort: { count: -1 } },
+      { $limit: 16 },
+      { $project: { _id: 0, region: "$_id.region", country: "$_id.country", count: 1 } },
+    ]),
   ]);
 
   const titles = new Map(
@@ -149,7 +214,7 @@ export async function getAnalyticsSince(since: Date): Promise<AnalyticsSummary> 
 
   const mergedReferrers = mergeCounts(
     referrers.map((row: { _id: string; count: number }) => ({
-      key: normalizeReferrer(row._id ?? "") || "(direct)",
+      key: normalizeReferrer(row._id ?? "") || "(direct / unknown)",
       count: row.count,
     })),
   ).slice(0, 12);
@@ -164,6 +229,10 @@ export async function getAnalyticsSince(since: Date): Promise<AnalyticsSummary> 
   return {
     views,
     uniques: uniqueDocs.length,
+    entries,
+    campaigns,
+    outcomes,
+    regions,
     pages: labeledPages,
     referrers: mergedReferrers.map((row) => ({ referrer: row.key, count: row.count })),
     countries: countryRows,

@@ -46,7 +46,7 @@ export const experience: Experience[] =
       "Shipped SoundSeen full-stack — React Native, React Navigation, RTK Query, Node/Express, and Stripe.",
       "Built Gurrl Talk end-to-end — React Native, React admin, Express, Socket.io, Redis, Stripe, and E2EE chat.",
       "Shipped The Landing List full-stack — home services, classifieds, and lost-and-found on mobile plus APIs.",
-      "Built Flagship Towing on MERN and React Native — member app, React admin, and web signup for new customers.",
+      "Worked on the Flagship Towing member app, React dashboard and web signup with a shared Node.js backend.",
       "Shipped Lance Craft full-stack — a two-sided event marketplace for finding work and hiring help.",
       "Built Zeus Lights fullstack — React Native, Next.js dashboard, NestJS, and MQTT for permanent LED control.",
       "Shipped DownTime Dating full-stack — schedule-based matching, React Native, admin, chat, and WebRTC calling.",

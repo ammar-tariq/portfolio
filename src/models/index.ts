@@ -163,10 +163,22 @@ const architectureSchema = new Schema(
 export const ArchitectureModel =
   mongoose.models.Architecture ?? mongoose.model("Architecture", architectureSchema);
 
+const attributionFields={
+  path:{type:String, required:true,index:true},
+  referrer:{type:String,default:""},
+  landing:String,
+  source:String,
+  medium:String,
+  campaign:String
+};
+const outcomeSchema=new Schema({...attributionFields,event:{type:String,required:true},method:String},{timestamps:{createdAt:true,updatedAt:false}});
+outcomeSchema.index({createdAt:1});
+export const OutcomeModel=mongoose.models.OutreachOutcome??mongoose.model("OutreachOutcome",outcomeSchema);
+
 const pageViewSchema = new Schema(
   {
-    path: { type: String, required: true, index: true },
-    referrer: { type: String, default: "" },
+    ...attributionFields,
+    entry:Boolean,
     country: { type: String, default: "" },
     region: { type: String, default: "" },
     city: { type: String, default: "" },

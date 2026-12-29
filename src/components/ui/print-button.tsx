@@ -7,7 +7,7 @@ export function PrintButton() {
     <button
       type="button"
       onClick={() => {
-        trackEvent("resume_download", { method: "print" });
+        trackEvent("resume_print", { method: "print" });
         window.print();
       }}
       className="link-underline text-muted"

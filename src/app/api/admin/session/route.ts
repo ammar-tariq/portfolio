@@ -3,6 +3,6 @@ import { getSession } from "@/lib/session";
 
 export async function GET() {
   const session = await getSession();
-  if (!session?.user) return NextResponse.json({ ok: false }, { status: 401 });
-  return NextResponse.json({ ok: true });
+  // Public case studies ask this too, so a signed-out visitor is a normal answer.
+  return NextResponse.json({ ok: Boolean(session?.user) });
 }

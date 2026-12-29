@@ -1,42 +1,39 @@
 import type { Profile } from "@/types/content";
-import { clientOffer } from "@/data/client-offer";
-
 export type FaqItem = { question: string; answer: string };
 
 export function hiringFaq(profile: Pick<Profile, "name" | "firstName" | "title" | "location">): FaqItem[] {
-  const { name, firstName, title, location } = profile;
   return [
     {
-      question: `What does ${name} specialize in?`,
-      answer: `${name} is a ${title} based in ${location}. The work is React Native, React, TypeScript, JavaScript, Node.js, and full-stack product engineering: mobile apps, backend APIs, and AI/LLM integrations.`,
+      question: "How much will my app cost?",
+      answer:
+        "An app with one booking flow takes less work than one with payments, multiple staff roles and a dispatch dashboard. Send me the first task a customer needs to complete. I’ll outline a first release and separate the optional features before quoting.",
     },
     {
-      question: `Does ${firstName} work remotely?`,
-      answer: `Yes. ${name} is based in ${location} and works with clients worldwide. Remote availability is not a claim of an office or residence outside Pakistan.`,
+      question: "Can you take over an existing app?",
+      answer:
+        "Yes. Share a public store link and the problem you’re seeing. I can check that flow for free. Code review, fixes and releases are separate work we can scope together.",
     },
     {
-      question: `Is ${firstName} available for freelance projects?`,
-      answer: `Yes. ${clientOffer.pitch} Projects start with a free call, and the services page lists what each one covers.`,
+      question: "Who owns the code and store accounts?",
+      answer:
+        "We agree ownership and handover terms in writing before development. I recommend using your company’s store, hosting and source control accounts from the start, with invitations for developers.",
     },
     {
-      question: `What technologies does ${firstName} use?`,
-      answer: `The core stack is React Native, React, TypeScript, JavaScript, and Node.js, with NestJS and other backend tools when the product needs them. The skills page lists the rest.`,
+      question: "What happens if a store rejects the app?",
+      answer:
+        "I’ll review the feedback, explain which changes affect the product or its listing and agree on a resubmission plan with you. Apple and Google make the final review decisions.",
     },
     {
-      question: `Does ${firstName} build React Native applications?`,
-      answer: `Yes. Production iOS and Android apps are a main part of the work, usually with TypeScript and a Node.js API behind them. Case studies are on the projects page.`,
+      question: "How will we work across time zones?",
+      answer:
+        "I’m based in " +
+        profile.location +
+        ". We agree on overlapping hours, a schedule for demos and a place to record decisions so you can review progress between calls.",
     },
     {
-      question: `Does ${firstName} work on backend systems?`,
-      answer: `Yes. Backend and API work ships with the same products: Node.js, NestJS or Express, and the data stores those services use.`,
-    },
-    {
-      question: `Does ${firstName} work with AI or LLM integrations?`,
-      answer: `Yes, when a product needs it: LLM features inside an application, such as the OpenAI-backed recommendations in Bar Genius. The AI systems section describes that work. It is not a research lab.`,
-    },
-    {
-      question: `Where is ${firstName} based?`,
-      answer: `${location}. Client work is remote.`,
+      question: "What happens after launch?",
+      answer:
+        "We plan the handover around source access, build instructions, accounts and release steps. We can agree on a support period for fixes and a separate schedule for updates.",
     },
   ];
 }

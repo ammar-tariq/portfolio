@@ -4,7 +4,6 @@ import { ogImages } from "@/lib/og";
 import { profilePhotoSrc } from "@/lib/media-url";
 import { coverImage, allScreenshots } from "@/lib/project-media";
 import { publicProjects } from "@/lib/project-helpers";
-import { homeSectionById, type HomeSectionId } from "@/lib/home-sections";
 import { siteOrigin } from "@/lib/env";
 import { hiringFaq } from "@/lib/faq";
 import { clientOffer } from "@/data/client-offer";
@@ -39,7 +38,10 @@ function currentEmployer(content: SiteContent) {
 }
 
 function postalAddress(location: string) {
-  const [locality, ...rest] = location.split(",").map((part) => part.trim()).filter(Boolean);
+  const [locality, ...rest] = location
+    .split(",")
+    .map((part) => part.trim())
+    .filter(Boolean);
   return {
     "@type": "PostalAddress",
     ...(locality ? { addressLocality: locality } : {}),
@@ -54,7 +56,7 @@ function operatingSystems(project: Project) {
     project.androidScreenshots?.length || /play\.google|android/.test(live) ? "Android" : "",
     project.webUrl ? "Web" : "",
   ].filter(Boolean);
-  return systems.length ? systems.join(", ") : "iOS, Android";
+  return systems.length ? systems.join(", ") : undefined;
 }
 
 function articleBody(project: Project) {
@@ -84,7 +86,7 @@ export function personJsonLd(content: SiteContent) {
     description: profile.summary || seo.description,
     url: siteUrl,
     email: profile.email,
-    image: profilePhotoSrc(profile, social) ?? seo.defaultOgImage ?? `${siteUrl}/opengraph-image`,
+    image: profilePhotoSrc(profile, social) ?? seo.defaultOgImage ?? `${siteUrl}/share/home`,
     sameAs: [
       social.github,
       social.linkedin,
@@ -136,12 +138,12 @@ export function websiteJsonLd(content: SiteContent) {
 export function professionalServiceJsonLd(content: SiteContent) {
   const siteUrl = siteUrlFrom(content);
   return {
-    "@type": "ProfessionalService",
+    "@type": "Service",
     "@id": `${siteUrl}/#services`,
-    name: `${content.profile.name} — Software Engineering`,
-    url: siteUrl,
+    name: `${content.profile.name} — Mobile App Development and Repair`,
+    url: siteUrl + "/services",
     description: content.seo.description,
-    image: content.seo.defaultOgImage ?? `${siteUrl}/opengraph-image`,
+    image: content.seo.defaultOgImage ?? `${siteUrl}/share/home`,
     areaServed: "Worldwide",
     serviceType: [
       "React Native development",
@@ -165,7 +167,7 @@ export function profilePageJsonLd(content: SiteContent) {
     "@type": "ProfilePage",
     "@id": `${siteUrl}/#profile`,
     url: siteUrl,
-    name: content.seo.title,
+    name: `App Developer for Service Businesses — ${content.profile.name}`,
     about: { "@id": `${siteUrl}/#person` },
     mainEntity: { "@id": `${siteUrl}/#person` },
   };
@@ -200,8 +202,8 @@ export function caseStudyArticleJsonLd(content: SiteContent, project: Project) {
   return {
     "@type": "TechArticle",
     "@id": `${siteUrl}/work/${project.slug}#article`,
-    headline: project.seoLabel,
-    name: project.seoLabel,
+    headline: `${project.title} — case study`,
+    name: project.title,
     description: project.seoDescription,
     articleBody: articleBody(project),
     inLanguage: "en",
@@ -223,27 +225,12 @@ export function siteGraphJsonLd(content: SiteContent) {
   };
 }
 
-export function homeSectionPageJsonLd(content: SiteContent, sectionId: HomeSectionId) {
-  const siteUrl = siteUrlFrom(content);
-  const section = homeSectionById(sectionId);
-  if (!section || section.id === "hero") return profilePageJsonLd(content);
-  return {
-    "@type": "WebPage",
-    "@id": `${siteUrl}${section.path}#webpage`,
-    url: `${siteUrl}${section.path}`,
-    name: `${section.title} — ${content.profile.name}`,
-    description: section.description(content),
-    isPartOf: { "@id": `${siteUrl}/#website` },
-    about: { "@id": `${siteUrl}/#person` },
-  };
-}
-
 export function faqPageJsonLd(content: SiteContent) {
   const siteUrl = siteUrlFrom(content);
   return {
     "@type": "FAQPage",
-    "@id": `${siteUrl}/contact#faq`,
-    url: `${siteUrl}/contact`,
+    "@id": `${siteUrl}/#faq`,
+    url: siteUrl,
     isPartOf: { "@id": `${siteUrl}/#website` },
     about: { "@id": `${siteUrl}/#person` },
     mainEntity: hiringFaq(content.profile).map((item) => ({
@@ -277,41 +264,28 @@ export function servicesPageJsonLd(content: SiteContent) {
   };
 }
 
-export function homeGraphJsonLd(content: SiteContent, sectionId: HomeSectionId = "hero") {
-  if (sectionId === "hero") {
-    return {
-      "@context": "https://schema.org",
-      "@graph": [profilePageJsonLd(content), workIndexJsonLd(content), faqPageJsonLd(content)],
-    };
-  }
-  const graph: Record<string, unknown>[] = [homeSectionPageJsonLd(content, sectionId)];
-  if (sectionId === "portfolio") graph.push(workIndexJsonLd(content));
-  if (sectionId === "contact") graph.push(faqPageJsonLd(content));
-  return {
-    "@context": "https://schema.org",
-    "@graph": graph,
-  };
+export function homeGraphJsonLd(content: SiteContent) {
+  return { "@context": "https://schema.org", "@graph": [profilePageJsonLd(content), faqPageJsonLd(content)] };
 }
 
 export function projectJsonLd(content: SiteContent, project: Project) {
   const siteUrl = siteUrlFrom(content);
-  const sameAs = [project.liveUrl, project.appStoreUrl, project.webUrl].filter(
-    (url): url is string => Boolean(url),
+  const sameAs = [project.liveUrl, project.appStoreUrl, project.webUrl].filter((url): url is string =>
+    Boolean(url),
   );
   const image = coverImage(project);
   const screenshots = allScreenshots(project);
   return {
     "@type": "SoftwareApplication",
     "@id": `${siteUrl}/work/${project.slug}#app`,
-    name: project.seoLabel,
+    name: project.title,
     description: project.seoDescription,
     url: `${siteUrl}/work/${project.slug}`,
-    applicationCategory: project.applicationCategory ?? "DeveloperApplication",
+    applicationCategory: project.applicationCategory,
     operatingSystem: operatingSystems(project),
     inLanguage: "en",
     isPartOf: { "@id": `${siteUrl}/#website` },
-    creator: { "@id": `${siteUrl}/#person` },
-    author: { "@id": `${siteUrl}/#person` },
+
     keywords: project.technologies.join(", "),
     ...(project.updatedAt ? { dateModified: project.updatedAt } : {}),
     ...(image ? { image } : {}),
@@ -332,7 +306,7 @@ export function workIndexJsonLd(content: SiteContent) {
       position: index + 1,
       url: `${siteUrl}/work/${project.slug}`,
       item: `${siteUrl}/work/${project.slug}`,
-      name: project.seoLabel,
+      name: project.title,
       description: project.seoDescription,
     })),
   };
@@ -376,7 +350,7 @@ export function projectGraphJsonLd(content: SiteContent, project: Project) {
       breadcrumbJsonLd(siteUrl, [
         { name: content.profile.name, url: siteUrl },
         { name: "Portfolio", url: `${siteUrl}/work` },
-        { name: project.seoLabel, url: `${siteUrl}/work/${project.slug}` },
+        { name: project.title, url: `${siteUrl}/work/${project.slug}` },
       ]),
     ],
   };
@@ -414,12 +388,27 @@ export function routeMetadata(
   const url = path === "/" ? siteUrl : `${siteUrl}${path}`;
   const socialTitle =
     ogTitle ?? (title.includes(content.profile.name) ? title : `${title} — ${content.profile.name}`);
-  const images = ogImages(imageSource ?? content.seo.defaultOgImage, siteUrl, imageAlt ?? socialTitle);
+  const images = ogImages(
+    imageSource ?? (path === "/" ? content.seo.defaultOgImage : undefined),
+    siteUrl,
+    imageAlt ?? socialTitle,
+  ) ?? [
+    {
+      url: siteUrl + "/share" + (path === "/" ? "/home" : path),
+      width: 1200,
+      height: 630,
+      type: "image/png",
+      alt: imageAlt ?? socialTitle,
+    },
+  ];
   return {
-    title: absoluteTitle ? { absolute: title } : title,
+    title: absoluteTitle || path === "/" ? { absolute: absoluteTitle ? title : socialTitle } : title,
     description,
     ...(keywords ? { keywords: [...new Set(keywords)].slice(0, 24) } : {}),
-    alternates: { canonical: url },
+    alternates: {
+      canonical: url,
+      types: { "text/plain": siteUrl + "/llms.txt", "text/markdown": siteUrl + "/llms-full.txt" },
+    },
     ...(robots ? { robots } : {}),
     openGraph: {
       type,
@@ -428,7 +417,7 @@ export function routeMetadata(
       description,
       siteName: content.profile.name,
       locale: "en_US",
-      ...(images ? { images } : {}),
+      images,
       ...(type === "profile"
         ? { firstName: content.profile.firstName, lastName: content.profile.lastName }
         : {}),
@@ -444,7 +433,7 @@ export function routeMetadata(
       title: socialTitle,
       description,
       ...(content.seo.twitterHandle ? { creator: content.seo.twitterHandle } : {}),
-      ...(images ? { images: images.map((image) => image.url) } : {}),
+      images: images.map((image) => image.url),
     },
   };
 }
@@ -493,9 +482,7 @@ export function rootMetadata(content: SiteContent): Metadata {
     },
     verification: {
       google: content.seo.googleVerification || undefined,
-      other: content.seo.bingVerification
-        ? { "msvalidate.01": content.seo.bingVerification }
-        : undefined,
+      other: content.seo.bingVerification ? { "msvalidate.01": content.seo.bingVerification } : undefined,
     },
     openGraph: {
       siteName: content.profile.name,
