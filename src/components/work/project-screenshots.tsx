@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { Apple, Clapperboard, Images, Smartphone } from "lucide-react";
 import { RemoteImage } from "@/components/ui/remote-image";
 import { MediaDownloadAllButton, MediaDownloadButton } from "@/components/ui/media-download";
@@ -32,6 +32,36 @@ function shotDownloadName(project: Project, platform: string, index: number, sho
   return `${project.slug}-${platform}-${index + 1}-${label}`;
 }
 
+/** Width divided by height, guessed from the address until the image has loaded. */
+function guessRatio(src: string) {
+  const apple = src.match(/mzstatic\.com\/.*\/(\d+)x(\d+)bb/);
+  if (apple) {
+    // The address holds the box Apple fits the image in, and tall iPhone screens sit in a wider one.
+    const box = Number(apple[1]) / Number(apple[2]);
+    return box > 0.6 && box < 0.7 ? 9 / 19.5 : box;
+  }
+  if (/\/store\/(icatm|noqodi\/android|.*\/ios)/.test(src) && !/noqodi\/ios/.test(src)) return 9 / 19.5;
+  return /googleusercontent\.com|\/store\/|\/flagship-towing\//.test(src) ? 9 / 16 : 9 / 19.5;
+}
+
+function ShotImage({ shot, children }: { shot: ProjectScreenshot; children: ReactNode }) {
+  const [ratio, setRatio] = useState(() => guessRatio(shot.src));
+  return (
+    <div className="relative bg-bg-soft" style={{ aspectRatio: ratio }}>
+      <RemoteImage
+        src={shot.src}
+        fallback={localScreenshot(shot.src)}
+        alt={shot.alt}
+        fill
+        sizes="(max-width: 640px) 45vw, (max-width: 1024px) 28vw, 180px"
+        className="object-contain object-center"
+        onSize={setRatio}
+      />
+      {children}
+    </div>
+  );
+}
+
 function ScreenshotGrid({
   project,
   platform,
@@ -46,27 +76,13 @@ function ScreenshotGrid({
       {screenshots.map((shot, index) => (
         <li key={shot.src}>
           <figure className="shot-frame bg-bg-elevated">
-            <div
-              className={cn(
-                "relative bg-bg-soft",
-                // Flagship's store images are 9:16. A taller frame left bars above and below.
-                /\/flagship-towing\//.test(shot.src) ? "aspect-[9/16]" : "aspect-[9/19.5]",
-              )}
-            >
-              <RemoteImage
-                src={shot.src}
-                fallback={localScreenshot(shot.src)}
-                alt={shot.alt}
-                fill
-                sizes="(max-width: 640px) 45vw, (max-width: 1024px) 28vw, 180px"
-                className="object-contain object-center"
-              />
+            <ShotImage shot={shot}>
               <MediaDownloadButton
                 src={shot.src}
                 name={shotDownloadName(project, platform, index, shot)}
                 className="absolute top-2 right-2 z-10"
               />
-            </div>
+            </ShotImage>
             {shot.caption ? (
               <figcaption className="border-t border-line px-3 py-2 text-center text-xs text-muted">
                 {shot.caption}
@@ -140,7 +156,7 @@ function ScreenshotPlatforms({ project, heading = "h3" }: { project: Project; he
             items={downloadItems}
             label={hasIos || hasAndroid ? `Download ${platform}` : "Download all"}
           />
-          {hasIos || hasAndroid ? (
+          {hasIos && hasAndroid ? (
             <div className="flex gap-2" role="tablist" aria-label="Screenshot platform">
               <PlatformTab
                 selected={platform === "ios"}
@@ -187,7 +203,7 @@ function PlatformTab({
       onClick={onClick}
       data-cursor={disabled ? undefined : "link"}
       className={cn(
-        "inline-flex shrink-0 items-center rounded-full border px-3.5 py-1.5 font-mono text-[11px] tracking-[0.16em] uppercase transition-colors duration-300",
+        "inline-flex shrink-0 items-center gap-1.5 rounded-full border px-3.5 py-1.5 font-mono text-[11px] tracking-[0.16em] uppercase transition-colors duration-300",
         disabled
           ? "cursor-not-allowed border-line text-subtle/40"
           : selected

@@ -1,3 +1,5 @@
+import { RemoteImage } from "@/components/ui/remote-image";
+
 /** Projects with cleared local screens, and the colour each one uses. */
 export const showcaseThemes: Record<string, string> = {
   "flagship-towing": "tow",
@@ -19,13 +21,29 @@ export function PhonePair({ slug, title }: { slug: string; title: string }) {
   ));
 }
 
-/** Decorative app preview for a card or a case study. The text beside it names the project. */
-export function AppPreview({ slug, title }: { slug: string; title: string }) {
+export const hasPreview = (slug: string, screens: string[] = []) =>
+  Boolean(showcaseThemes[slug]) || screens.length > 0;
+
+/**
+ * Decorative app preview for a card or a case study. The text beside it names the project.
+ * Store images often include their own phone and headline, so those stand as posters, not in a device.
+ */
+export function AppPreview({ slug, title, screens = [] }: { slug: string; title: string; screens?: string[] }) {
   return (
     <div className="at-project app-preview" data-project={showcaseThemes[slug]} aria-hidden>
       <div className="at-contours" />
       <span className="at-stack">
-        <PhonePair slug={slug} title={title} />
+        {showcaseThemes[slug] ? (
+          <PhonePair slug={slug} title={title} />
+        ) : (
+          screens.map((src, i) => (
+            <span className={"at-slot at-" + (i === screens.length - 1 ? "front" : "rear")} key={src}>
+              <span className="at-poster">
+                <RemoteImage src={src} alt="" fill sizes="200px" className="object-cover object-top" />
+              </span>
+            </span>
+          ))
+        )}
       </span>
     </div>
   );

@@ -40,6 +40,21 @@ export function allScreenshots(project: Project) {
   return shotsOf(project.screenshots);
 }
 
+// Positions of the clearest pair, back then front, where the first two say little on their own.
+const previewPicks: Record<string, [number, number]> = {
+  noqodi: [3, 2],
+  "the-landing-list": [0, 3],
+  "downtime-dating": [1, 3],
+  manifestyrdreamz: [6, 3],
+};
+
+/** Two screens for a small preview, the one at the back first. */
+export function previewScreens(project: Project) {
+  const all = allScreenshots(project);
+  const picked = previewPicks[project.slug]?.flatMap((i) => all[i] ?? []) ?? [];
+  return (picked.length === 2 ? picked : coverScreenshots(project).slice(0, 2)).map((shot) => shot.src);
+}
+
 export function coverImage(project: Project) {
   return (
     project.ogImage ||

@@ -1,13 +1,12 @@
-import { Up } from "@/components/midnight/up";
 import Link from "next/link";
 import { Hero } from "@/components/hero/hero";
 import { SiteShell } from "@/components/providers/site-shell";
 import { JsonLd } from "@/components/seo/json-ld";
 import { homeGraphJsonLd, routeMetadata } from "@/lib/seo";
 import { getSiteContent } from "@/lib/content";
-import { Portrait, Section } from "@/components/midnight/shared";
-import { appTheme } from "@/data/app-themes";
+import { Portrait, ProjectRow, Section } from "@/components/midnight/shared";
 import { showcaseThemes } from "@/components/midnight/phones";
+import { previewScreens } from "@/lib/project-media";
 import { publicProjects } from "@/lib/project-helpers";
 import { Offers, Questions } from "./offers";
 
@@ -48,13 +47,10 @@ export async function HomePage() {
       <Offers content={content} />
       <Section label="In production" title="More work">
         {projects
-          .filter((p) => !showcaseThemes[p.slug])
+          .filter((p) => !showcaseThemes[p.slug] && previewScreens(p).length)
           .slice(0, 3)
           .map((p) => (
-            <Link key={p.slug} href={"/work/" + p.slug} className="folio-row" {...appTheme(p.slug)}>
-              <strong>{p.title} <Up /></strong>
-              <span>{p.tagline}</span>
-            </Link>
+            <ProjectRow key={p.slug} project={p} />
           ))}
         <Link className="inline-action" href="/work">
           Browse all projects →

@@ -3,17 +3,16 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { SiteShell } from "@/components/providers/site-shell";
 import { AdminViewerProvider } from "@/components/providers/admin-viewer";
-import { appTheme } from "@/data/app-themes";
 import { SectionNav } from "@/components/midnight/section-nav";
-import { AppPreview, showcaseThemes } from "@/components/midnight/phones";
-import { Actions, Architecture, Intro, Section, Team } from "@/components/midnight/shared";
+import { AppPreview, hasPreview } from "@/components/midnight/phones";
+import { Actions, Architecture, Intro, ProjectRow, Section, Team } from "@/components/midnight/shared";
 import { ProjectMedia } from "@/components/work/project-screenshots";
 import { ProjectView } from "@/components/analytics/project-view";
 import { JsonLd } from "@/components/seo/json-ld";
 import { projectGraphJsonLd, routeMetadata } from "@/lib/seo";
 import { getPublicProject, getSiteContentForParams } from "@/lib/content";
 import { projectLiveLabel, publicProjects, relatedProjects } from "@/lib/project-helpers";
-import { allScreenshots } from "@/lib/project-media";
+import { allScreenshots, previewScreens } from "@/lib/project-media";
 
 type Props = { params: Promise<{ slug: string }> };
 export async function generateStaticParams() {
@@ -43,6 +42,8 @@ export default async function CaseStudy({ params }: Props) {
   const { project: p, content } = result;
   const flagship = p.slug === "flagship-towing";
   const related = relatedProjects(p, content.projects);
+  const screens = previewScreens(p);
+  const preview = hasPreview(p.slug, screens);
   const media = allScreenshots(p).length || p.video || p.videoUrl;
   const employer = content.experience.find((e) => e.projects.includes(p.slug));
   const facts = [
@@ -61,8 +62,8 @@ export default async function CaseStudy({ params }: Props) {
           heading={p.title}
           copy={p.tagline}
           aside={
-            showcaseThemes[p.slug] ? (
-              <AppPreview slug={p.slug} title={p.title} />
+            preview ? (
+              <AppPreview slug={p.slug} title={p.title} screens={screens} />
             ) : (
               <>
                 <h2>At a glance</h2>
@@ -78,7 +79,7 @@ export default async function CaseStudy({ params }: Props) {
             )
           }
         >
-          {showcaseThemes[p.slug] && (
+          {preview && (
             <p>
               <Team content={content} project={p} />
             </p>
@@ -252,10 +253,7 @@ export default async function CaseStudy({ params }: Props) {
       {related.length > 0 && (
         <Section id="related" label="More work" title="Related projects">
           {related.map((other) => (
-            <Link className="folio-row" key={other.slug} {...appTheme(other.slug)} href={"/work/" + other.slug}>
-              <strong>{other.title} <Up /></strong>
-              <span>{other.tagline}</span>
-            </Link>
+            <ProjectRow key={other.slug} project={other} />
           ))}
         </Section>
       )}

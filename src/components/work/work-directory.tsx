@@ -2,14 +2,14 @@
 import { useState } from "react";
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
-import { AppPreview, showcaseThemes } from "@/components/midnight/phones";
+import { AppPreview, hasPreview } from "@/components/midnight/phones";
 import { appTheme } from "@/data/app-themes";
 import type { Project, Industry } from "@/types/content";
 
 type Entry = Pick<
   Project,
   "slug" | "title" | "tagline" | "description" | "challenge" | "industries" | "technologies"
->;
+> & { screens: string[] };
 export function WorkDirectory({ projects, industries }: { projects: Entry[]; industries: Industry[] }) {
   const [industry, setIndustry] = useState("");
   const [query, setQuery] = useState("");
@@ -23,8 +23,8 @@ export function WorkDirectory({ projects, industries }: { projects: Entry[]; ind
   );
   // Cards with app screens lead, so the first row shows real products.
   const ordered = [
-    ...visible.filter((p) => showcaseThemes[p.slug]),
-    ...visible.filter((p) => !showcaseThemes[p.slug]),
+    ...visible.filter((p) => hasPreview(p.slug, p.screens)),
+    ...visible.filter((p) => !hasPreview(p.slug, p.screens)),
   ];
   return (
     <section className="directory" id="projects">
@@ -68,10 +68,10 @@ export function WorkDirectory({ projects, industries }: { projects: Entry[]; ind
       </p>
       <div className="project-grid">
         {ordered.map((p) => (
-          <article key={p.slug} {...appTheme(p.slug)} data-preview={Boolean(showcaseThemes[p.slug])}>
-            {showcaseThemes[p.slug] && (
+          <article key={p.slug} {...appTheme(p.slug)} data-preview={hasPreview(p.slug, p.screens)}>
+            {hasPreview(p.slug, p.screens) && (
               <div className="midnight card-preview">
-                <AppPreview slug={p.slug} title={p.title} />
+                <AppPreview slug={p.slug} title={p.title} screens={p.screens} />
               </div>
             )}
             <span className="folio-label">

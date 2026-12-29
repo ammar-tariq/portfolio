@@ -1,3 +1,5 @@
+import { savedCopy, storeCopy, storeScreenshots } from "@/data/store-screenshots";
+import { allScreenshots } from "@/lib/project-media";
 import { flagshipCopy, legacyFlagship } from "@/data/flagship";
 import type { Industry, Project } from "@/types/content";
 import { LEAD_PROJECT_SLUG } from "@/data/client-offer";
@@ -34,7 +36,29 @@ export function publicProjects(projects: Project[]) {
       seen.add(project.slug);
       return true;
     })
-    .map(publicCaseStudy);
+    .map(publicCaseStudy)
+    .map(withStoreScreenshots);
+}
+
+// An app with no screenshots in the project editor shows the ones from its store listing.
+// Imported ones stay, and load from a saved copy where there is one.
+function withStoreScreenshots(project: Project): Project {
+  const local = (list?: Project["screenshots"]) =>
+    list?.map((shot) => ({ ...shot, src: savedCopy(shot.src) }));
+  const store = storeScreenshots[project.slug];
+  if (!store || allScreenshots(project).length)
+    return {
+      ...project,
+      screenshots: local(project.screenshots),
+      iosScreenshots: local(project.iosScreenshots),
+      androidScreenshots: local(project.androidScreenshots),
+    };
+  const shots = (platform: "ios" | "android", label: string) =>
+    store[platform].map((_, i) => ({
+      src: storeCopy(project.slug, platform, i),
+      alt: `${project.title} ${label} screenshot ${i + 1}`,
+    }));
+  return { ...project, iosScreenshots: shots("ios", "iOS"), androidScreenshots: shots("android", "Android") };
 }
 
 export function getProject(projects: Project[], slug: string) {

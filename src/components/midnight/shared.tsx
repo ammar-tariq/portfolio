@@ -3,6 +3,9 @@ import { ArrowLeft, ArrowRight, ArrowUpRight } from "lucide-react";
 import type { ReactNode } from "react";
 import type { SiteContent, Project } from "@/types/content";
 import { publicProjects } from "@/lib/project-helpers";
+import { previewScreens } from "@/lib/project-media";
+import { appTheme } from "@/data/app-themes";
+import { Up } from "./up";
 import { profilePhotoSrc } from "@/lib/media-url";
 import { RemoteImage } from "@/components/ui/remote-image";
 
@@ -96,6 +99,24 @@ export function Section({
       </div>
       <div className="folio-copy">{children}</div>
     </section>
+  );
+}
+
+/** A linked project with a small screen beside it. */
+export function ProjectRow({ project }: { project: Project }) {
+  const screen = previewScreens(project).at(-1);
+  return (
+    <Link href={"/work/" + project.slug} className="folio-row" data-thumb={Boolean(screen)} {...appTheme(project.slug)}>
+      {screen && (
+        <span className="row-thumb">
+          <RemoteImage src={screen} alt="" fill sizes="80px" className="object-cover object-top" />
+        </span>
+      )}
+      <strong>
+        {project.title} <Up />
+      </strong>
+      <span>{project.tagline}</span>
+    </Link>
   );
 }
 

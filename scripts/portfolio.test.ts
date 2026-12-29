@@ -7,6 +7,9 @@ import { publicProjects } from "../src/lib/project-helpers";
 import { staticContent } from "../src/lib/static-content";
 import { llmsText, llmsFullText } from "../src/lib/llm-text";
 import { projectJsonLd } from "../src/lib/seo";
+import { existsSync } from "node:fs";
+import { savedCopy, storeCopy, storeScreenshots } from "../src/data/store-screenshots";
+import { allScreenshots } from "../src/lib/project-media";
 import { appTheme, appThemes, sculptureStops } from "../src/data/app-themes";
 import { resumeDocumentHtml } from "../src/lib/resume-templates/render";
 import type { JobApplication } from "../src/types/application";
@@ -219,4 +222,25 @@ test("every listed app has its own colours and an unknown one keeps the default"
   }
   assert.deepEqual(appTheme("new-app"), {});
   assert.equal(sculptureStops("new-app"), undefined);
+});
+test("store screenshots fill in for an app without its own and never replace imported ones", () => {
+  const projects = publicProjects(staticContent().projects);
+  // Bar Genius has no store listing to read.
+  assert.deepEqual(
+    projects.filter((p) => !allScreenshots(p).length).map((p) => p.slug),
+    ["bargenius"],
+  );
+  const zeus = staticContent().projects.find((p) => p.slug === "zeus-lights")!;
+  const own = [{ src: "https://example.com/own.png", alt: "Own" }];
+  const [saved] = publicProjects([{ ...zeus, androidScreenshots: own }]);
+  assert.deepEqual(allScreenshots(saved), own);
+});
+test("every store screenshot has a saved copy, and a live import uses it", () => {
+  for (const [slug, platforms] of Object.entries(storeScreenshots))
+    for (const [platform, urls] of Object.entries(platforms))
+      urls.forEach((url, i) => {
+        assert.ok(existsSync("public" + storeCopy(slug, platform, i)), storeCopy(slug, platform, i));
+        assert.equal(savedCopy(url.replace(/=w\d+$/, "=w400-rw")), storeCopy(slug, platform, i));
+      });
+  assert.equal(savedCopy("https://example.com/a.png"), "https://example.com/a.png");
 });

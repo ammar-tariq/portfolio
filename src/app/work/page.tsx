@@ -4,6 +4,7 @@ import { JsonLd } from "@/components/seo/json-ld";
 import { routeMetadata, workPageGraphJsonLd } from "@/lib/seo";
 import { WorkDirectory } from "@/components/work/work-directory";
 import { getSiteContent } from "@/lib/content";
+import { previewScreens } from "@/lib/project-media";
 import { publicProjects, activeIndustries } from "@/lib/project-helpers";
 
 export async function generateMetadata() {
@@ -40,8 +41,10 @@ export default async function Work() {
     >
       <JsonLd data={workPageGraphJsonLd(content)} />
       <WorkDirectory
-        projects={projects.map(
-          ({ slug, title, tagline, description, challenge, technologies, industries }) => ({
+        projects={projects.map((project) => {
+          const { slug, title, tagline, description, challenge, technologies, industries } = project;
+          return {
+            screens: previewScreens(project),
             slug,
             title,
             tagline,
@@ -49,8 +52,8 @@ export default async function Work() {
             challenge,
             technologies,
             industries,
-          }),
-        )}
+          };
+        })}
         industries={activeIndustries(projects, content.industries)}
       />
     </SiteShell>

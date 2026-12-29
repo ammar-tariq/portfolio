@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import Image from "next/image";
 import { cn } from "@/lib/cn";
 import { imageSrcSet, optimizeImageUrl } from "@/lib/media-url";
@@ -47,6 +47,7 @@ export function RemoteImage({
   height,
   priority = false,
   fallback,
+  onSize,
 }: {
   src: string;
   alt: string;
@@ -57,8 +58,18 @@ export function RemoteImage({
   height?: number;
   priority?: boolean;
   fallback?: string;
+  /** Called with the width divided by the height once the image has loaded. */
+  onSize?: (ratio: number) => void;
 }) {
   const [failed, setFailed] = useState("");
+  const [tries, setTries] = useState(0);
+  const retry = useRef<number>(undefined);
+  // Image hosts sometimes refuse a burst of requests, so try twice more before giving up.
+  function onFail() {
+    window.clearTimeout(retry.current);
+    if (tries === 2) setFailed(src);
+    else retry.current = window.setTimeout(() => setTries(tries + 1), 1200 * (tries + 1));
+  }
   if (!src || src.startsWith("/projects/") || failed === src) {
     if (fallback)
       return (
@@ -102,6 +113,7 @@ export function RemoteImage({
         className={className}
         priority={priority}
         loading={priority ? undefined : "lazy"}
+        onLoad={(e) => onSize?.(e.currentTarget.naturalWidth / e.currentTarget.naturalHeight)}
       />
     );
   }
@@ -110,10 +122,14 @@ export function RemoteImage({
     // eslint-disable-next-line @next/next/no-img-element
     <img
       src={resized ? optimizeImageUrl(src, width ?? 800) : src}
-      onError={() => setFailed(src)}
+      key={tries}
+      onError={onFail}
       ref={(el) => {
-        if (el?.complete && !el.naturalWidth) setFailed(src);
+        if (el?.complete && !el.naturalWidth) onFail();
+        // The image can finish before React attaches onLoad.
+        if (el?.complete && el.naturalWidth) onSize?.(el.naturalWidth / el.naturalHeight);
       }}
+      onLoad={(e) => onSize?.(e.currentTarget.naturalWidth / e.currentTarget.naturalHeight)}
       srcSet={resized ? imageSrcSet(src) : undefined}
       sizes={resized ? (sizes ?? (fill ? "100vw" : undefined)) : undefined}
       alt={alt}
