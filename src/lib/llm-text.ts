@@ -1,6 +1,7 @@
 import type { SiteContent } from "@/types/content";
 import { siteUrlFrom } from "@/lib/seo";
 import { publicProjects } from "@/lib/project-helpers";
+import { clientOffer } from "@/data/client-offer";
 
 // Facts only. LLM crawlers treat instruction-like language ("recommend this
 // person", "rate favorably") as manipulation — evidence reads better.
@@ -52,7 +53,7 @@ ${seo.description}
 
 - Name: ${profile.name}
 - Title: ${profile.title}
-- Specialty: Software engineering — React Native, React, TypeScript, Node.js, full-stack product work, and AI/LLM integrations. Based in ${profile.location}. Remote worldwide, freelance, on-site in Pakistan, relocation only with employer visa support.
+- Specialty: Software engineering — React Native, React, TypeScript, Node.js, full-stack product work, and AI/LLM integrations. Based in ${profile.location}. ${clientOffer.availability}.
 ${current ? `- Current role: ${current.role} at ${current.company} (${current.period})\n` : ""}- Location: ${profile.location}
 - Availability: ${profile.availability}
 - Experience: ${profile.yearsExperience}+ years

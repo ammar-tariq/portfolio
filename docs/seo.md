@@ -64,6 +64,10 @@ Public profile and SEO strings live in Mongo (`settings` document `_id: "site"`)
 
 The job title stays `Senior React Native Full-Stack Engineer`. The homepage title, headline, summary, and availability state the broader practice: software engineering across React Native, React, TypeScript, and Node.js, based in Karachi, remote worldwide, freelance, on-site in Pakistan, and relocation only when the employer provides visa support.
 
+## Client copy
+
+The hero pitch, service packages, and public availability line live in `src/data/client-offer.ts`, not Mongo. The resume still uses `profile.summary` and `profile.availability`. `LEAD_PROJECT_SLUG` in the same file sets which project is listed first.
+
 ## Services and projects
 
 `/services` is one page. Sections are React Native, React, Node.js, and AI. Each section lists public projects whose technologies actually match (`src/lib/services.ts`). There are no city pages.
@@ -76,7 +80,7 @@ Sent only when the existing Google Analytics or Tag Manager snippet is configure
 
 | Event | UI |
 | --- | --- |
-| `hire_me_click` | Hero “Contact” |
+| `hire_me_click` | Hero “Book a call” |
 | `email_click` | Email links and copy-email |
 | `linkedin_click` | LinkedIn links |
 | `github_click` | GitHub links |

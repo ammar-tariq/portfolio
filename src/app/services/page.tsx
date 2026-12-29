@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowUpRight, MapPin } from "lucide-react";
+import { ArrowUpRight, Calendar, MapPin } from "lucide-react";
 import { Container } from "@/components/ui/section";
 import { BrandMark } from "@/components/ui/brand-mark";
 import { JsonLd } from "@/components/seo/json-ld";
 import { routeMetadata, servicesPageJsonLd } from "@/lib/seo";
+import { clientOffer, clientPackages } from "@/data/client-offer";
 import { getSiteContent } from "@/lib/content";
 import { SERVICE_DEFINITIONS, projectsForService } from "@/lib/services";
 
@@ -12,7 +13,7 @@ export async function generateMetadata(): Promise<Metadata> {
   const content = await getSiteContent();
   return routeMetadata(content, {
     title: "Services",
-    description: `${content.profile.name} builds React Native, React, Node.js, and TypeScript products from ${content.profile.location}. Remote worldwide, freelance, on-site in Pakistan, and relocation when visa support is provided.`,
+    description: `${clientOffer.pitch} Free app check, repairs to an existing app, or a new app from start to store. ${clientOffer.availability}.`,
     path: "/services",
     ogTitle: `Services — ${content.profile.name}`,
     keywords: [
@@ -29,7 +30,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function ServicesPage() {
   const content = await getSiteContent();
-  const { profile } = content;
+  const { profile, social } = content;
 
   return (
     <div className="min-h-svh bg-bg pb-24 text-fg">
@@ -46,10 +47,14 @@ export default async function ServicesPage() {
             {profile.location}
           </p>
           <h1 className="settle mt-4 text-[clamp(1.85rem,4vw,3.4rem)] leading-[1.02] font-medium tracking-[-0.03em]">
-            Services
+            {clientOffer.pitch}
           </h1>
-          <p className="settle settle-3 mt-4 text-lg text-muted">{profile.summary}</p>
+          <p className="settle settle-3 mt-4 text-lg text-muted">{clientOffer.support}</p>
           <div className="mt-6 flex flex-wrap gap-x-6 gap-y-3">
+            <a href={social.calendly} target="_blank" rel="noopener noreferrer" className="ctrl text-accent">
+              <Calendar className="h-3.5 w-3.5" aria-hidden />
+              {clientOffer.callLabel}
+            </a>
             <Link href="/contact" className="ctrl">
               Contact {profile.firstName}
               <ArrowUpRight className="h-3.5 w-3.5" aria-hidden />
@@ -58,12 +63,23 @@ export default async function ServicesPage() {
               Portfolio
               <ArrowUpRight className="h-3.5 w-3.5" aria-hidden />
             </Link>
-            <Link href="/experience" className="ctrl">
-              Experience
-              <ArrowUpRight className="h-3.5 w-3.5" aria-hidden />
-            </Link>
           </div>
         </header>
+
+        <section id="packages" aria-label="Ways to work together" className="relative z-[1] mt-16 grid scroll-mt-28 gap-px border border-line bg-line md:grid-cols-3">
+          {clientPackages.map((item) => (
+            <div key={item.id} className="bg-bg p-6">
+              <h2 className="text-xl font-medium tracking-tight">{item.title}</h2>
+              <p className="meta-label mt-2 text-accent">{item.price}</p>
+              <p className="mt-4 text-sm leading-relaxed text-muted">{item.summary}</p>
+              <ul className="mt-5 list-disc space-y-2 pl-4 text-sm leading-relaxed text-fg marker:text-accent">
+                {item.includes.map((line) => (
+                  <li key={line}>{line}</li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </section>
 
         <div className="relative z-[1] mt-16 space-y-16">
           {SERVICE_DEFINITIONS.map((service) => {
@@ -103,13 +119,12 @@ export default async function ServicesPage() {
 
           <section id="availability" className="scroll-mt-28 border-t border-line pt-10">
             <h2 className="max-w-[20ch] text-[clamp(1.5rem,3vw,2.2rem)] leading-tight font-medium tracking-[-0.03em]">
-              Remote, freelance, and on-site
+              How we work together
             </h2>
             <ul className="mt-5 max-w-2xl space-y-3 text-muted">
-              <li>Full-time remote employment, worldwide.</li>
-              <li>Freelance and project-based work, worldwide.</li>
-              <li>On-site work in Pakistan. {profile.name} is based in {profile.location}.</li>
-              <li>International on-site work only when the employer provides relocation or visa support. This site does not claim authorization to work outside Pakistan.</li>
+              <li>We start with a free call about your business and what the app has to do.</li>
+              <li>You get a written scope and a quote before any paid work begins.</li>
+              <li>I work remotely with clients worldwide, from {profile.location}.</li>
             </ul>
             <p className="mt-6 text-sm text-muted">
               <Link href="/skills" className="link-underline text-fg">

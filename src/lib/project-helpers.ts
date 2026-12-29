@@ -1,11 +1,17 @@
 import type { Industry, Project } from "@/types/content";
+import { LEAD_PROJECT_SLUG } from "@/data/client-offer";
 
 export function projectLiveLabel(project: Project) {
   return project.liveLabel ?? "Live";
 }
 
 export function listedProjects(projects: Project[]) {
-  return projects.filter((project) => project.listed !== false);
+  const listed = projects.filter((project) => project.listed !== false);
+  // The lead case study comes first; everything else keeps its stored order.
+  return [
+    ...listed.filter((project) => project.slug === LEAD_PROJECT_SLUG),
+    ...listed.filter((project) => project.slug !== LEAD_PROJECT_SLUG),
+  ];
 }
 
 export function featuredProjects(projects: Project[]) {

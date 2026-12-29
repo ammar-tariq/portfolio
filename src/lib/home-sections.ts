@@ -1,4 +1,5 @@
 import type { SiteContent } from "@/types/content";
+import { clientOffer } from "@/data/client-offer";
 
 export type HomeSectionId =
   | "hero"
@@ -105,7 +106,7 @@ export const HOME_SECTIONS: HomeSection[] = [
     label: "Contact",
     title: "Contact",
     description: (content) =>
-      `Contact ${content.profile.name} — ${content.profile.title} based in ${content.profile.location}. ${content.profile.availability}.`,
+      `Contact ${content.profile.name} — ${content.profile.title} based in ${content.profile.location}. ${clientOffer.availability}.`,
   },
 ];
 

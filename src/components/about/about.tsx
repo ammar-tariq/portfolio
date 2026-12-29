@@ -4,6 +4,7 @@ import { FileText, MapPin, PenLine, Radio, Target } from "lucide-react";
 import { Container, Section } from "@/components/ui/section";
 import { GitHubIcon, LinkedInIcon } from "@/components/ui/brand-icons";
 import { RemoteImage } from "@/components/ui/remote-image";
+import { clientOffer } from "@/data/client-offer";
 import { useContent } from "@/components/providers/content-provider";
 import { profilePhotoSrc } from "@/lib/media-url";
 import { dossierEntry } from "@/lib/dossier";
@@ -61,7 +62,7 @@ export function About() {
                   <Radio className="h-3 w-3 text-accent" aria-hidden />
                   Available
                 </dt>
-                <dd className="mt-2 text-sm text-fg">{profile.availability}</dd>
+                <dd className="mt-2 text-sm text-fg">{clientOffer.availability}</dd>
               </div>
               <div>
                 <dt className="meta-label inline-flex items-center gap-1.5">
