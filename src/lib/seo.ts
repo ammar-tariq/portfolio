@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import type { Project, SiteContent } from "@/types/content";
-import { ogImages } from "@/lib/og";
+import { ogImages, shareCardPath } from "@/lib/og";
 import { profilePhotoSrc } from "@/lib/media-url";
 import { coverImage, allScreenshots } from "@/lib/project-media";
 import { publicProjects } from "@/lib/project-helpers";
@@ -86,7 +86,7 @@ export function personJsonLd(content: SiteContent) {
     description: profile.summary || seo.description,
     url: siteUrl,
     email: profile.email,
-    image: profilePhotoSrc(profile, social) ?? seo.defaultOgImage ?? `${siteUrl}/share/home`,
+    image: profilePhotoSrc(profile, social) ?? seo.defaultOgImage ?? siteUrl + shareCardPath("/"),
     sameAs: [
       social.github,
       social.linkedin,
@@ -143,7 +143,7 @@ export function professionalServiceJsonLd(content: SiteContent) {
     name: `${content.profile.name} — Mobile App Development and Repair`,
     url: siteUrl + "/services",
     description: content.seo.description,
-    image: content.seo.defaultOgImage ?? `${siteUrl}/share/home`,
+    image: content.seo.defaultOgImage ?? siteUrl + shareCardPath("/"),
     areaServed: "Worldwide",
     serviceType: [
       "React Native development",
@@ -364,6 +364,7 @@ export function routeMetadata(
     path,
     type = "website",
     ogTitle,
+    ogDescription = description,
     imageSource,
     imageAlt,
     keywords,
@@ -376,6 +377,8 @@ export function routeMetadata(
     path: string;
     type?: "website" | "article" | "profile";
     ogTitle?: string;
+    /** Text under the title when the link is shared. Search results keep the description. */
+    ogDescription?: string;
     imageSource?: string;
     imageAlt?: string;
     keywords?: string[];
@@ -394,10 +397,10 @@ export function routeMetadata(
     imageAlt ?? socialTitle,
   ) ?? [
     {
-      url: siteUrl + "/share" + (path === "/" ? "/home" : path),
+      url: siteUrl + shareCardPath(path),
       width: 1200,
       height: 630,
-      type: "image/png",
+      type: "image/jpeg",
       alt: imageAlt ?? socialTitle,
     },
   ];
@@ -414,7 +417,7 @@ export function routeMetadata(
       type,
       url,
       title: socialTitle,
-      description,
+      description: ogDescription,
       siteName: content.profile.name,
       locale: "en_US",
       images,
@@ -431,7 +434,7 @@ export function routeMetadata(
     twitter: {
       card: "summary_large_image",
       title: socialTitle,
-      description,
+      description: ogDescription,
       ...(content.seo.twitterHandle ? { creator: content.seo.twitterHandle } : {}),
       images: images.map((image) => image.url),
     },

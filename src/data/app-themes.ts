@@ -72,3 +72,19 @@ export function sculptureStops(slug?: string) {
     rgb(0.76, 0.14 * chroma, second),
   ];
 }
+
+/** The same colours for a link preview image, which cannot read CSS. The site's cobalt when there is no theme. */
+export function shareColors(slug?: string) {
+  const { hue, second, chroma = 1 } = (slug && appThemes[slug]) || { hue: 264, second: 264 };
+  const css = (lightness: number, strength: number, h: number, alpha = 1) =>
+    `rgba(${rgb(lightness, strength * chroma, h).join(",")},${alpha})`;
+  return {
+    background: css(0.17, 0.045, hue),
+    glow: css(0.5, 0.17, hue, 0.75),
+    glowEnd: css(0.5, 0.17, hue, 0),
+    secondGlow: css(0.55, 0.14, second, 0.4),
+    secondGlowEnd: css(0.55, 0.14, second, 0),
+    line: css(0.68, 0.17, hue),
+    soft: css(0.88, 0.07, hue),
+  };
+}

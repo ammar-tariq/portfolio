@@ -2,6 +2,14 @@ import { cloudinaryShareUrl } from "@/lib/cloudinary";
 
 export const OG_SIZE = { width: 1200, height: 630 };
 
+// Apps keep a preview image for its address. Raise this when the card design changes.
+const CARD_VERSION = 2;
+
+/** The generated preview image for a public page. */
+export function shareCardPath(path: string) {
+  return `/share${path === "/" ? "/home" : path}?v=${CARD_VERSION}`;
+}
+
 export function absoluteUrl(pathOrUrl: string | undefined, siteUrl: string) {
   if (!pathOrUrl) return undefined;
   if (pathOrUrl.startsWith("http://") || pathOrUrl.startsWith("https://")) return pathOrUrl;

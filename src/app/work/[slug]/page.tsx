@@ -30,8 +30,11 @@ export async function generateMetadata({ params }: Props) {
     description: p.seoDescription,
     path: "/work/" + p.slug,
     type: "article",
-    imageSource: p.ogImage,
-    imageAlt: p.title,
+    // Saving a project stores its first screenshot or logo as ogImage, and a phone screen or logo
+    // is cropped badly in a wide preview. The generated card shows two whole screens instead.
+    ogTitle: `${p.title} | App case study by ${content.profile.name}`,
+    ogDescription: `${p.tagline.trim().replace(/[.\s]*$/, ".")} See the screens, what I built and how it works.`,
+    imageAlt: `${p.title}: ${p.tagline}`,
     modifiedTime: p.updatedAt,
     keywords: [p.title, ...p.technologies],
   });

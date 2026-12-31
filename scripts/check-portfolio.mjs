@@ -2,6 +2,7 @@
 import { chromium } from "playwright";
 import assert from "node:assert/strict";
 import { existsSync } from "node:fs";
+import sharp from "sharp";
 
 const base = "http://127.0.0.1:" + Number(process.env.PORT || 3218);
 const redirects = {
@@ -69,14 +70,17 @@ for (const path of paths) {
   const og = html.match(/<meta property="og:image" content="([^"]+)/)?.[1];
   assert.ok(og, "missing social image for " + path);
   const card = new URL(og);
-  if (card.pathname.startsWith("/share/")) {
+  // An admin can replace the home image. Every other page uses its generated card.
+  if (path !== "/" || card.pathname.startsWith("/share/")) {
     assert.equal(card.pathname, "/share" + (path === "/" ? "/home" : path));
-    const response = await fetch(base + card.pathname);
+    const response = await fetch(base + card.pathname + card.search);
     assert.equal(response.status, 200, path);
-    assert.equal(response.headers.get("content-type"), "image/png");
-    const png = Buffer.from(await response.arrayBuffer());
-    assert.equal(png.readUInt32BE(16), 1200);
-    assert.equal(png.readUInt32BE(20), 630);
+    assert.equal(response.headers.get("content-type"), "image/jpeg");
+    const image = Buffer.from(await response.arrayBuffer());
+    // WhatsApp leaves out large preview images.
+    assert.ok(image.length < 300_000, path + " preview is " + image.length + " bytes");
+    const { width, height } = await sharp(image).metadata();
+    assert.deepEqual([width, height], [1200, 630], path);
   }
   assert.equal((html.match(/<h1[ >]/g) || []).length, 1, path);
   // iPhones draw this character as an emoji tile. Use the icon.
