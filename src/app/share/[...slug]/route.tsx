@@ -4,6 +4,7 @@ import { ImageResponse } from "next/og";
 import sharp from "sharp";
 import { screenImage, showcaseThemes } from "@/components/midnight/phones";
 import { shareColors } from "@/data/app-themes";
+import { shareStack } from "@/data/share-stack";
 import { guides, specialistServices } from "@/data/resources";
 import { getSiteContent } from "@/lib/content";
 import { optimizeImageUrl } from "@/lib/media-url";
@@ -12,7 +13,7 @@ import { publicProjects } from "@/lib/project-helpers";
 import { previewScreens } from "@/lib/project-media";
 import { siteUrlFrom } from "@/lib/seo";
 
-type Picture = "apps" | "portrait" | "art";
+type Picture = "apps" | "stack" | "art";
 type Page = { title: string; line: string; picture: Picture };
 
 const pages = new Map<string, Page>([
@@ -41,24 +42,24 @@ const pages = new Map<string, Page>([
     {
       title: "Senior React Native & Full\u2011Stack Engineer",
       line: "Apps, dashboards, APIs, work history and CV.",
-      picture: "portrait",
+      picture: "stack",
     },
   ],
   [
     "about",
     {
-      title: "About me",
-      line: "Mobile and full-stack engineer in Karachi, working worldwide.",
-      picture: "portrait",
+      title: "Ammar Tariq",
+      line: "Mobile and full-stack engineer. I build the app, the dashboard and the API.",
+      picture: "stack",
     },
   ],
-  ["resume", { title: "Resume", line: "Senior React Native and full-stack engineer.", picture: "portrait" }],
+  ["resume", { title: "Resume", line: "Senior React Native and full-stack engineer.", picture: "stack" }],
   [
     "contact",
     {
       title: "Start a project or discuss a role",
       line: "Tell me about your app, or ask for a free app check.",
-      picture: "portrait",
+      picture: "stack",
     },
   ],
   [
@@ -175,18 +176,16 @@ export async function GET(_req: Request, { params }: { params: Promise<{ slug: s
       ? ["zeus-lights", "soundseen", "flagship-towing"].map((slug) => screenImage(slug, "front"))
       : [];
   const screens = await loadScreens(sources, !project || Boolean(showcaseThemes[project.slug]));
-  const portrait =
-    page.picture === "portrait"
-      ? uri("png", await sharp(join(assets, "ammar.webp")).resize({ height: 1000 }).png().toBuffer())
-      : undefined;
+  const stack = page.picture === "stack";
   const colors = shareColors(project?.slug);
   let art: string | undefined;
-  if (!screens.length && !portrait) {
+  if (!screens.length) {
     const sculpture = sharp(join(assets, "sculpture.webp")).resize({ width: 1040 });
     if (project) sculpture.tint(colors.line);
     art = uri("png", await sculpture.png().toBuffer());
   }
   const font = await readFile(join(assets, "share-title.ttf"));
+  const host = new URL(siteUrlFrom(content)).host;
   const { title, line } = page;
   const size = title.length > 38 ? 58 : title.length > 22 ? 66 : 78;
 
@@ -220,31 +219,39 @@ export async function GET(_req: Request, { params }: { params: Promise<{ slug: s
         </>
       )}
       {screens.length === 1 && <Phone screen={screens[0]} center={930} top={56} turn={4} />}
-      {portrait && (
+      {art && (
         // eslint-disable-next-line @next/next/no-img-element
-        <img alt="" src={portrait} height={560} style={{ position: "absolute", right: 45, bottom: 0 }} />
+        <img
+          alt=""
+          src={art}
+          width={540}
+          style={
+            stack
+              ? { position: "absolute", right: -40, top: -95, opacity: 0.75 }
+              : { position: "absolute", right: 30, top: 100 }
+          }
+        />
       )}
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      {art && <img alt="" src={art} width={540} style={{ position: "absolute", right: 30, top: 100 }} />}
       <div
         style={{
           display: "flex",
           flexDirection: "column",
           justifyContent: "center",
-          width: 640,
+          width: stack ? "100%" : 640,
           height: "100%",
           paddingLeft: 64,
-          paddingRight: 24,
+          paddingRight: stack ? 64 : 24,
         }}
       >
         <div style={{ display: "flex", color: colors.soft, fontSize: 28 }}>
-          {project ? "App case study" : content.profile.name}
+          {project ? "App case study" : stack ? host : content.profile.name}
         </div>
         <div
           style={{
             display: "flex",
-            marginTop: 22,
-            fontSize: size,
+            marginTop: stack ? 12 : 22,
+            maxWidth: 800,
+            fontSize: stack && title.length < 22 ? 92 : size,
             lineHeight: 1.06,
             letterSpacing: "-0.035em",
             textWrap: "balance",
@@ -256,7 +263,8 @@ export async function GET(_req: Request, { params }: { params: Promise<{ slug: s
           <div
             style={{
               display: "flex",
-              marginTop: 24,
+              marginTop: stack ? 16 : 24,
+              maxWidth: 800,
               fontSize: 31,
               lineHeight: 1.32,
               color: "#dbe5fa",
@@ -266,13 +274,48 @@ export async function GET(_req: Request, { params }: { params: Promise<{ slug: s
             {line.length > 120 ? line.slice(0, 119).trimEnd() + "…" : line}
           </div>
         )}
-        <div
-          style={{ display: "flex", alignItems: "center", marginTop: 40, fontSize: 25, color: colors.soft }}
-        >
-          <div style={{ width: 44, height: 4, marginRight: 18, borderRadius: 2, background: colors.line }} />
-          {project ? `${content.profile.name}  ·  ` : ""}
-          {new URL(siteUrlFrom(content)).host}
-        </div>
+        {stack ? (
+          <div style={{ display: "flex", flexWrap: "wrap", gap: 14, marginTop: 36 }}>
+            {shareStack.map((tool) => (
+              <div
+                key={tool.name}
+                style={{
+                  display: "flex",
+                  flexDirection: "column",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  width: 167,
+                  height: 116,
+                  borderRadius: 18,
+                  backgroundColor: "rgba(16,26,48,0.86)",
+                  border: "1px solid rgba(165,198,255,0.26)",
+                  fontSize: 22,
+                }}
+              >
+                <svg
+                  width="46"
+                  height="46"
+                  viewBox="0 0 24 24"
+                  fill={tool.color}
+                  style={{ marginBottom: 10 }}
+                >
+                  <path d={tool.path} />
+                </svg>
+                {tool.name}
+              </div>
+            ))}
+          </div>
+        ) : (
+          <div
+            style={{ display: "flex", alignItems: "center", marginTop: 40, fontSize: 25, color: colors.soft }}
+          >
+            <div
+              style={{ width: 44, height: 4, marginRight: 18, borderRadius: 2, background: colors.line }}
+            />
+            {project ? `${content.profile.name}  ·  ` : ""}
+            {host}
+          </div>
+        )}
       </div>
     </div>,
     { ...OG_SIZE, fonts: [{ name: "Geist", data: font, weight: 600, style: "normal" }] },
