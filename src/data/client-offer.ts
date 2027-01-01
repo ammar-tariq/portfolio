@@ -48,6 +48,23 @@ export const clientPackages = [
     action: "Start a project",
   },
   {
+    id: "ai-built-app",
+    title: "Finish an AI-built app",
+    price: "Quoted after a call",
+    summary:
+      "You built it with Lovable, Bolt, Replit, Cursor or a similar tool, and now it won’t deploy or it breaks with real users. I get it live and make it safe to run.",
+    includes: [
+      "Deployment to hosting, a domain and accounts you own",
+      "Sign-in, payments and data that hold up outside the preview",
+      "A security pass for exposed keys and open database access",
+      "App Store and Google Play release, if it’s a mobile app",
+    ],
+    note: "I read the code before quoting, and tell you plainly if a part is cheaper to rebuild than repair.",
+    example: null,
+    intent: "repair",
+    action: "Tell me where it’s stuck",
+  },
+  {
     id: "fix-and-improve",
     title: "Fix and improve",
     price: "Quoted after a call",
