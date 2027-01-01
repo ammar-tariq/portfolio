@@ -36,12 +36,6 @@
   );
 }
 
-/* iPhone Safari colours the strip behind the clock from the page itself. */
-html:has(.folio):not([data-tone="page"]),
-html:has(.folio):not([data-tone="page"]) body {
-  background: light-dark(#090c19, #060913);
-}
-
 /* A bright rim that catches light at two corners. */
 :is(
     .glass-lens,
