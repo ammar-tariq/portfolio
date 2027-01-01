@@ -2,7 +2,7 @@ import Link from "next/link";
 import { Hero } from "@/components/hero/hero";
 import { SiteShell } from "@/components/providers/site-shell";
 import { JsonLd } from "@/components/seo/json-ld";
-import { homeGraphJsonLd, routeMetadata } from "@/lib/seo";
+import { HOME_TITLE, homeGraphJsonLd, routeMetadata } from "@/lib/seo";
 import { getSiteContent } from "@/lib/content";
 import { AboutMe } from "@/components/midnight/about-me";
 import { ProjectRow, Section } from "@/components/midnight/shared";
@@ -14,7 +14,7 @@ import { Offers, Questions } from "./offers";
 export async function homeMetadata() {
   const content = await getSiteContent();
   return routeMetadata(content, {
-    title: "App Developer for Service Businesses",
+    title: HOME_TITLE,
     description:
       "Hire " +
       content.profile.name +
@@ -62,15 +62,15 @@ export async function HomePage() {
           <li>
             <h3>Walk through one task</h3>
             <p>
-              Show me how a booking, membership or service request works today. We’ll agree what the first
-              release needs to change.
+              Show me the main thing people need to do in your app, such as send a payment, find a match or book
+              a job. We’ll agree what the first release needs to include.
             </p>
           </li>
           <li>
             <h3>Try it on your phone</h3>
             <p>
-              Review a working flow with your team. Follow a customer request into the dashboard and see what
-              staff can do next.
+              Review a working flow with your team. Follow what a user does into the dashboard and see what
+              your team can do next.
             </p>
           </li>
           <li>

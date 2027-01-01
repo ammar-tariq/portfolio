@@ -122,6 +122,8 @@ export function personJsonLd(content: SiteContent) {
   };
 }
 
+export const HOME_TITLE = "iPhone & Android App Developer";
+
 export function websiteJsonLd(content: SiteContent) {
   const siteUrl = siteUrlFrom(content);
   return {
@@ -167,7 +169,7 @@ export function profilePageJsonLd(content: SiteContent) {
     "@type": "ProfilePage",
     "@id": `${siteUrl}/#profile`,
     url: siteUrl,
-    name: `App Developer for Service Businesses — ${content.profile.name}`,
+    name: `${HOME_TITLE} — ${content.profile.name}`,
     about: { "@id": `${siteUrl}/#person` },
     mainEntity: { "@id": `${siteUrl}/#person` },
   };
