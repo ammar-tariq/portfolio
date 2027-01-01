@@ -20,8 +20,8 @@ const pages = new Map<string, Page>([
   [
     "home",
     {
-      title: "iPhone and Android apps for service businesses",
-      line: "Built and launched with the dashboards your team uses every day.",
+      title: "iPhone and Android app developer",
+      line: "Apps for payments, music, dating, smart lighting and more, with the dashboards behind them.",
       picture: "apps",
     },
   ],
