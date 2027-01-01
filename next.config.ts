@@ -15,6 +15,11 @@ const nextConfig: NextConfig = {
     "pdf-lib",
     "playwright",
   ],
+  // File tracing misses files playwright-core reads at load time, such as browsers.json. Without
+  // them every admin action fails, because they share a module with the résumé PDF code.
+  outputFileTracingIncludes: {
+    "/*": ["./node_modules/playwright-core/**/*"],
+  },
   devIndicators: false,
   async redirects() {
     return [
