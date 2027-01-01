@@ -14,6 +14,8 @@ ENV PLAYWRIGHT_BROWSERS_PATH=/ms-playwright
 RUN npx playwright install --with-deps chromium
 RUN npm run build
 RUN node -e 'const fs=require("fs"); const pkgs=["mongoose","geoip-lite","cloudinary","nodemailer","google-play-scraper","googleapis","firebase-admin","pdf-lib","playwright"]; for (const p of pkgs) { if (!fs.existsSync(".next/standalone/node_modules/"+p)) throw new Error("standalone missing "+p); } if (!fs.existsSync(".next/standalone/node_modules/geoip-lite/data/geoip-city.dat")) throw new Error("geoip-lite data missing from standalone");'
+# Catches packages that are present but missing files they read when loaded
+RUN cd .next/standalone && node -e 'require("playwright")'
 
 FROM node:22-bookworm-slim AS runner
 WORKDIR /app
