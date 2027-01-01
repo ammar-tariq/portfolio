@@ -14,7 +14,7 @@ export async function generateMetadata() {
     description:
       "Contact " +
       c.profile.name +
-      " about a new mobile app, a free app check, an existing project or an engineering role.",
+      " about a new web or mobile app, a free app check, an existing project or an engineering role.",
     path: "/contact",
   });
 }

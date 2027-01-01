@@ -11,9 +11,9 @@ import { SERVICE_DEFINITIONS, projectsForService } from "@/lib/services";
 
 export async function generateMetadata() {
   return routeMetadata(await getSiteContent(), {
-    title: "Mobile App Development and Repair",
+    title: "Web and Mobile App Development",
     description:
-      "Build a new iPhone or Android app, take over an existing codebase or request a free review of a public app flow. See scope, pricing factors and examples.",
+      "Build a web app, dashboard or mobile app, take over an existing codebase or request a free review of a public flow. See scope, pricing factors and examples.",
     path: "/services",
   });
 }
@@ -24,12 +24,13 @@ export default async function Services() {
       content={content}
       intro={
         <Intro
-          heading="Build or repair an app"
-          copy="Whether you’re starting from a sketch or taking over an existing app, we can start with the most important thing customers need to do."
+          heading="Web and mobile, built or repaired"
+          copy="Whether you’re starting from a sketch or taking over an existing product, we can start with the most important thing customers need to do."
           aside={
             <>
               <h2>Ways to work together</h2>
-              <Row href="#new-app" title="Build a new app" hint="Mobile, web dashboard and launch" />
+              <Row href="#web-app" title="Build for the web" hint="Web apps, dashboards and internal tools" />
+              <Row href="#new-app" title="Build a mobile app" hint="iOS, Android, backend and launch" />
               <Row
                 href="#fix-and-improve"
                 title="Fix and improve"
@@ -81,15 +82,15 @@ export default async function Services() {
           Request a free check →
         </Link>
       </Section>
-      <Section label="Technology" title="What’s behind the app">
+      <Section label="Technology" title="What’s behind the product">
         {SERVICE_DEFINITIONS.map((service, i) => (
           <article id={service.id} key={service.id}>
             <h3>{service.title}</h3>
             <p>
               {
                 [
-                  "I build iPhone and Android interfaces in React Native, including navigation, sign-in, API integration and store releases.",
-                  "Web dashboards let staff manage accounts, memberships, bookings and requests in a browser.",
+                  "I build mobile apps in React Native, including navigation, sign-in, API integration and store releases.",
+                  "I build web apps and dashboards in React and Next.js, from customer signup to the tools staff use to manage accounts and requests.",
                   "Node.js services connect customer actions to staff tools, data and external providers.",
                   "A recommendation feature needs useful inputs and a way to keep working if the model takes too long. Bar Genius is an example of AI-assisted drink recommendations.",
                 ][i]

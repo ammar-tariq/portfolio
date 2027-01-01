@@ -21,7 +21,7 @@ function layout(owner: string, preview: string, title: string, body: string, foo
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;background:#ffffff;border-radius:18px;overflow:hidden;">
 <tr><td bgcolor="#080d1c" style="background:#080d1c;background-image:linear-gradient(120deg,#080d1c 45%,#1d3f9c);padding:34px 32px 30px;border-bottom:3px solid #2759e7;">
 <div style="${font}font-size:19px;font-weight:600;letter-spacing:-0.3px;color:#ffffff;">${e(owner)}</div>
-<div style="${font}font-size:14px;color:#b4caff;padding-top:4px;">Mobile &amp; full-stack engineer</div>
+<div style="${font}font-size:14px;color:#b4caff;padding-top:4px;">Full-stack engineer</div>
 <h1 style="margin:26px 0 0;${font}font-size:28px;line-height:1.2;letter-spacing:-0.8px;font-weight:600;color:#ffffff;">${e(title)}</h1>
 </td></tr>
 <tr><td style="padding:30px 32px 12px;">${body}</td></tr>
@@ -35,7 +35,7 @@ function hello(name = "") {
   const first = name.trim().split(/\s+/)[0] ?? "";
   return /^[\p{L}\p{M}'’-]{1,24}$/u.test(first) ? `Hi ${first},` : "Hi,";
 }
-const signature = ({ owner, site }: Sender) => `${owner}\nMobile & full-stack engineer\n${site}`;
+const signature = ({ owner, site }: Sender) => `${owner}\nFull-stack engineer\n${site}`;
 const host = (site: string) => site.replace(/^https?:\/\//, "");
 
 /**

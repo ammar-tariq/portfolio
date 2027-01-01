@@ -16,9 +16,8 @@ export async function homeMetadata() {
   return routeMetadata(content, {
     title: HOME_TITLE,
     description:
-      "Hire " +
       content.profile.name +
-      " to build or improve iPhone and Android apps with web dashboards. Explore shipped work, engineering decisions and project options.",
+      " is a senior full-stack engineer with 8+ years of experience. Web apps, iOS and Android apps, APIs and dashboards, from first build to release.",
     path: "/",
   });
 }
@@ -41,7 +40,7 @@ export async function HomePage() {
           <dd>{released.length}</dd>
         </div>
         <div>
-          <dt>Engineer for the app, the staff dashboard and the backend</dt>
+          <dt>Engineer across web, mobile and backend</dt>
           <dd>1</dd>
         </div>
       </dl>
@@ -60,33 +59,33 @@ export async function HomePage() {
       <Section label="How we work" title="From first call to launch">
         <ol className="steps">
           <li>
-            <h3>Walk through one task</h3>
+            <h3>Define the first release</h3>
             <p>
-              Show me the main thing people need to do in your app, such as send a payment, find a match or book
-              a job. We’ll agree what the first release needs to include.
+              We start with the one flow your product depends on, agree what version one has to include and
+              leave the rest for later.
             </p>
           </li>
           <li>
-            <h3>Try it on your phone</h3>
+            <h3>Review working builds</h3>
             <p>
-              Review a working flow with your team. Follow what a user does into the dashboard and see what
-              your team can do next.
+              You and your team use working versions in the browser and on your own phones, so problems surface
+              before launch.
             </p>
           </li>
           <li>
-            <h3>Release and hand over</h3>
+            <h3>Launch and hand over</h3>
             <p>
-              We’ll check the important paths on both platforms, prepare the store listings and document how
-              to run and update the app.
+              I test the critical flows, handle deployment and store submission, and document how to run
+              and update the product.
             </p>
           </li>
         </ol>
       </Section>
       <AboutMe content={content} label="About me" title={"I’m " + content.profile.firstName + "."}>
         <p>
-          I’m a mobile and full-stack engineer based in {content.profile.location}. I work with business
-          owners and engineering teams on the parts of a product that need to fit together, from the first
-          screen a customer sees to the tools staff use behind it.
+          I’m a full-stack engineer based in {content.profile.location}. I work
+          with business owners and engineering teams, and I carry a feature the whole way: the screen, the API
+          and the admin tools behind it.
         </p>
         <div className="folio-links">
           <Link href="/about">About me →</Link>

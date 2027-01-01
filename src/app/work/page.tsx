@@ -10,11 +10,11 @@ import { publicProjects, activeIndustries } from "@/lib/project-helpers";
 export async function generateMetadata() {
   const c = await getSiteContent();
   return routeMetadata(c, {
-    title: "Mobile App Case Studies",
+    title: "Web and Mobile Case Studies",
     description:
       "Explore " +
       c.profile.name +
-      "’s mobile apps by industry and technology. See the customer problem, personal contribution, technical decisions and store links.",
+      "’s web and mobile projects by industry and technology. See the customer problem, personal contribution, technical decisions and store links.",
     path: "/work",
   });
 }

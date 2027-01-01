@@ -16,8 +16,8 @@ export function Hero({ profile }: { profile: Profile }) {
           {profile.name}
           <span>.</span>
         </h1>
-        <h2>Mobile &amp; full-stack engineer</h2>
-        <p>{clientOffer.pitch}</p>
+        <h2>Senior full-stack engineer</h2>
+        <p>{clientOffer.heroIntro}</p>
         <Actions />
       </div>
       <Sculpture />

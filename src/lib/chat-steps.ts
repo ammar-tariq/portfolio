@@ -43,7 +43,7 @@ export function question(step: ChatStep, answers: ChatAnswers): Question {
       return {
         label: "Details",
         ask: {
-          build: "What should a customer be able to do in the app?",
+          build: "What should a customer be able to do with it?",
           repair: "What goes wrong, and when?",
           role: "What is the role, and what is your team building?",
           other: "What would you like to tell Ammar?",
@@ -54,8 +54,8 @@ export function question(step: ChatStep, answers: ChatAnswers): Question {
     case "app":
       return {
         label: "App",
-        ask: "Where can Ammar see the app? A store link is best, or just say iPhone or Android.",
-        placeholder: "Store link or platform",
+        ask: "Where can Ammar see the app? A link is best, or just say web, iOS or Android.",
+        placeholder: "Link or platform",
         max: 300,
       };
     case "company":
