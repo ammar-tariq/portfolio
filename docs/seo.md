@@ -41,6 +41,8 @@ The first-party dashboard groups the first landing in a tab by source, medium an
 
 The Bing key file is served at `/576e4f1acea04a92b5accaebde487fc7.txt`. An older key remains at `/f5902930d34644f59667e91a099306c1`. Both respond `text/plain; charset=utf-8` and are `noindex`.
 
+After a deploy that changes public pages, run the "Tell search engines" workflow in GitHub Actions, or `npm run indexnow -- /services /work/icatm` with the pages that changed. With no pages it sends every sitemap address, so keep that for a site-wide change. Bing and the other IndexNow engines receive it. Google does not take part, so use URL Inspection in Search Console there. Add `--dry-run` to see the list without sending it.
+
 ## Adding a project
 
 1. Add it in Admin → Projects, or in `src/data/projects.ts` if you are editing the fallback.

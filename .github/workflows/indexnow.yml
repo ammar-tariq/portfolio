@@ -1,0 +1,27 @@
+name: Tell search engines
+
+on:
+  workflow_dispatch:
+    inputs:
+      pages:
+        description: "Changed pages, separated by spaces, such as /services /work/icatm. Empty sends every page."
+        required: false
+        default: ""
+
+permissions:
+  contents: read
+
+jobs:
+  submit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: "22"
+      - name: Send pages to IndexNow
+        env:
+          PAGES: ${{ inputs.pages }}
+        run: |
+          read -ra pages <<< "$PAGES"
+          node scripts/indexnow.mjs "${pages[@]}"

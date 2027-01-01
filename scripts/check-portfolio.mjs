@@ -40,6 +40,10 @@ for (const path of ["/robots.txt", "/llms.txt", "/llms-full.txt"]) {
   const text = await response.text();
   assert.match(text, path === "/robots.txt" ? /Sitemap: .*\/sitemap\.xml/ : /\/engineering/);
 }
+// Screenshots must stay indexable for image search.
+const picture = await fetch(base + "/_next/image?url=%2Flogo-at.png&w=128&q=75");
+assert.equal(picture.status, 200);
+assert.equal(picture.headers.get("x-robots-tag"), null);
 assert.equal((await fetch(base + "/share/work/unknown")).status, 404);
 for (const [data, status] of [
   [{ path: "/", entry: true }, 200],
