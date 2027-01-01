@@ -64,6 +64,15 @@ export function Header({ name, calendar, whatsapp }: { name: string; calendar: s
     window.addEventListener("resize", rest);
     return () => window.removeEventListener("resize", rest);
   }, [path, rest]);
+  // A tap on the dimmed page closes the menu. Closing on the click itself, and not on the press,
+  // keeps the tap from reaching a link underneath.
+  useEffect(() => {
+    const dim = document.querySelector(".at-dim");
+    if (!open || !dim) return;
+    const close = () => setOpen(false);
+    dim.addEventListener("click", close);
+    return () => dim.removeEventListener("click", close);
+  }, [open]);
   return (
     <header
       data-open={open}
@@ -78,7 +87,6 @@ export function Header({ name, calendar, whatsapp }: { name: string; calendar: s
         if (event.relatedTarget && !event.currentTarget.contains(event.relatedTarget)) setOpen(false);
       }}
     >
-      <div className="at-scrim" aria-hidden onClick={() => setOpen(false)} />
       <Lens />
       <Link href="/" className="at-logo" aria-label={name + " home"}>
         <svg viewBox="0 0 39 30" aria-hidden>

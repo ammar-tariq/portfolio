@@ -244,6 +244,12 @@ try {
   await page.locator("nav a[href='/engineering']").waitFor();
   await page.keyboard.press("Escape");
   assert.equal(await page.locator("nav a[href='/engineering']").isVisible(), false);
+  // A tap on the dimmed page closes the menu and follows no link.
+  await page.locator(".at-menu").click();
+  await page.locator("nav a[href='/engineering']").waitFor();
+  await page.mouse.click(195, 800);
+  await page.locator("nav a[href='/engineering']").waitFor({ state: "hidden" });
+  assert.equal(new URL(page.url()).pathname, "/");
   assert.equal(await page.locator(".midnight[data-motion]").getAttribute("data-motion"), "off");
   await page.locator(".at-hero .at-secondary").click();
   await page.waitForURL(base + "/work");

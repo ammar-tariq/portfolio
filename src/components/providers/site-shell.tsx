@@ -73,6 +73,7 @@ export function SiteShell({
       <div className="midnight at-bar">
         <Header name={profile.name} calendar={social.calendly} whatsapp={social.whatsapp} />
       </div>
+      <div className="at-dim" aria-hidden />
       <main>
         <Midnight
           animated={Boolean(feature)}

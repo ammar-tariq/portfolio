@@ -22,7 +22,7 @@
   --frost: blur(18px) saturate(1.8);
   /* Soft colour for the glass to pick up. It follows the app in view. */
   background:
-    radial-gradient(46% 620px at 104% 520px, var(--mist-a), transparent),
+    radial-gradient(46% 620px at 104% 660px, var(--mist-a), transparent),
     radial-gradient(40% 560px at -6% 1180px, var(--mist-b), transparent),
     radial-gradient(44% 600px at 100% 1900px, var(--mist-a), transparent), var(--paper);
   background-size: 100% 2600px;
@@ -34,6 +34,12 @@
     oklch(0.89 calc(0.07 * var(--c)) calc(var(--h2) + 32) / 0.7),
     oklch(0.38 calc(0.13 * var(--c)) calc(var(--h2) + 32) / 0.4)
   );
+}
+
+/* iPhone Safari colours the strip behind the clock from the page itself. */
+html:has(.folio):not([data-tone="page"]),
+html:has(.folio):not([data-tone="page"]) body {
+  background: light-dark(#090c19, #060913);
 }
 
 /* A bright rim that catches light at two corners. */
@@ -140,6 +146,7 @@ html:not([data-tone="page"]) .midnight.at-bar {
     opacity 0.25s;
 }
 .at-more,
+.at-dim,
 .midnight nav .glass-lens,
 .midnight nav a small,
 .midnight nav a > svg {
@@ -151,9 +158,6 @@ html:not([data-tone="page"]) .midnight.at-bar {
   background: light-dark(var(--button, #2457df), #f3f7ff);
   color: light-dark(var(--on-button, #fff), #0a1324);
   box-shadow: inset 0 -4px 8px -4px light-dark(#ffffff66, #7fa2ee80);
-}
-.at-scrim {
-  display: none;
 }
 
 @media (max-width: 620px) {
@@ -204,12 +208,18 @@ html:not([data-tone="page"]) .midnight.at-bar {
     transform: rotate(-90deg);
   }
 
-  .at-scrim {
+  /*
+   * Dims the page while the menu is open. It belongs to the page, not the window, because
+   * iPhone Safari stops fixed layers above its bottom bar and leaves a bright strip there.
+   */
+  .folio {
+    position: relative;
+  }
+  .at-dim {
     display: block;
     position: absolute;
-    z-index: -2;
-    inset: -10px -12px auto;
-    height: 100dvh;
+    z-index: 45;
+    inset: 0;
     background: light-dark(#0b163373, #03060f99);
     opacity: 0;
     visibility: hidden;
@@ -217,9 +227,11 @@ html:not([data-tone="page"]) .midnight.at-bar {
       opacity 0.3s,
       visibility 0.3s;
   }
-  [data-open="true"] .at-scrim {
+  .folio:has(header[data-open="true"]) > .at-dim {
     opacity: 1;
     visibility: visible;
+    /* In place at once, so a quick tap cannot pass through while it fades in. */
+    transition: opacity 0.3s;
   }
   /* Nearly solid while open, since there is more to read. */
   html .midnight.at-bar:has([data-open="true"]) {
@@ -430,6 +442,15 @@ html:not([data-tone="page"]) .midnight.at-bar {
     0 16px 32px -12px #0a1c46a6;
   -webkit-backdrop-filter: blur(12px) saturate(1.8);
   backdrop-filter: blur(12px) saturate(1.8);
+}
+@media (max-width: 560px) {
+  /* A shorter shadow, so it ends before Safari's bottom bar cuts it. */
+  .chat-launcher {
+    box-shadow:
+      inset 0 1px 1px #ffffffa6,
+      inset 0 -9px 16px -9px #ffffff73,
+      0 6px 12px -6px #0a1c4699;
+  }
 }
 @media (min-width: 561px) {
   .chat-panel {
