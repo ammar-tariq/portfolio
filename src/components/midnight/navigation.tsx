@@ -1,20 +1,33 @@
 "use client";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
-import { ArrowUpRight, Menu, X } from "lucide-react";
+import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
+import { ArrowUpRight, ChevronRight } from "lucide-react";
+import { ThemeToggle } from "@/components/nav/theme-toggle";
 import { navItems } from "@/data/social";
+import { Lens } from "./lens";
 
-export function Header({ name }: { name: string }) {
+const hints: Record<string, string> = {
+  work: "Apps and products I’ve built",
+  services: "What I can do for you",
+  engineering: "Technical work and CV",
+  about: "Who you’d be working with",
+};
+
+export function Header({ name, calendar, whatsapp }: { name: string; calendar: string; whatsapp: string }) {
   const path = usePathname();
   const [open, setOpen] = useState(false);
   const toggle = useRef<HTMLButtonElement>(null);
-  // The bar gets a background once the page moves. Phones hide it on the way down.
+  const nav = useRef<HTMLElement>(null);
+  const isCurrent = (href: string) => path === href || path.startsWith(href + "/");
+  // The glass turns light or dark with what is under it. Phones hide the bar on the way down.
   useEffect(() => {
     const root = document.documentElement;
+    const hero = document.querySelector<HTMLElement>(".at-top");
     let last = window.scrollY;
     const update = () => {
       const y = window.scrollY;
+      root.dataset.tone = hero && hero.getBoundingClientRect().bottom > 44 ? "hero" : "page";
       if (y < 12) root.dataset.bar = "top";
       else if (y < 240 || y < last - 4) root.dataset.bar = "shown";
       else if (y > last + 4) root.dataset.bar = "away";
@@ -23,11 +36,34 @@ export function Header({ name }: { name: string }) {
     };
     update();
     window.addEventListener("scroll", update, { passive: true });
+    window.addEventListener("resize", update);
     return () => {
       window.removeEventListener("scroll", update);
+      window.removeEventListener("resize", update);
       delete root.dataset.bar;
+      delete root.dataset.tone;
     };
+  }, [path]);
+  // One drop of glass slides between the links.
+  const slideTo = useCallback((link?: HTMLElement | null) => {
+    const style = nav.current?.style;
+    if (!style) return;
+    if (link) {
+      style.setProperty("--drop-x", link.offsetLeft + "px");
+      style.setProperty("--drop-w", link.offsetWidth + "px");
+    }
+    style.setProperty("--drop", link ? "1" : "0");
   }, []);
+  const rest = useCallback(
+    () => slideTo(nav.current?.querySelector<HTMLElement>("[aria-current]")),
+    [slideTo],
+  );
+  useEffect(() => {
+    rest();
+    void document.fonts?.ready.then(rest);
+    window.addEventListener("resize", rest);
+    return () => window.removeEventListener("resize", rest);
+  }, [path, rest]);
   return (
     <header
       data-open={open}
@@ -38,9 +74,12 @@ export function Header({ name }: { name: string }) {
         }
       }}
       onBlur={(event) => {
-        if (!event.currentTarget.contains(event.relatedTarget)) setOpen(false);
+        // A tap on the panel itself moves focus nowhere. Only leaving the header closes it.
+        if (event.relatedTarget && !event.currentTarget.contains(event.relatedTarget)) setOpen(false);
       }}
     >
+      <div className="at-scrim" aria-hidden onClick={() => setOpen(false)} />
+      <Lens />
       <Link href="/" className="at-logo" aria-label={name + " home"}>
         <svg viewBox="0 0 39 30" aria-hidden>
           <path
@@ -59,19 +98,45 @@ export function Header({ name }: { name: string }) {
         aria-controls="main-nav"
         onClick={() => setOpen(!open)}
       >
-        {open ? <X aria-hidden /> : <Menu aria-hidden />}
+        <span aria-hidden />
       </button>
-      <nav aria-label="Main navigation" id="main-nav" data-expanded={open}>
-        {navItems.map(({ href, label }) => (
+      <nav
+        aria-label="Main navigation"
+        id="main-nav"
+        ref={nav}
+        data-expanded={open}
+        onPointerLeave={rest}
+        onBlur={rest}
+      >
+        <Lens />
+        <i className="at-drop" aria-hidden />
+        {navItems.map(({ id, href, label }, i) => (
           <Link
             key={href}
             href={href}
+            style={{ "--i": i } as CSSProperties}
             onClick={() => setOpen(false)}
-            aria-current={path === href || path.startsWith(href + "/") ? "page" : undefined}
+            onPointerEnter={(event) => slideTo(event.currentTarget)}
+            onFocus={(event) => slideTo(event.currentTarget)}
+            aria-current={isCurrent(href) ? "page" : undefined}
           >
-            {label}
+            <span>
+              {label}
+              <small>{hints[id]}</small>
+            </span>
+            <ChevronRight aria-hidden />
           </Link>
         ))}
+        <div className="at-more" style={{ "--i": navItems.length } as CSSProperties}>
+          <Link className="at-pill at-primary" href="/contact?intent=build" onClick={() => setOpen(false)}>
+            Start a project <ArrowUpRight aria-hidden />
+          </Link>
+          <div>
+            <a href={calendar}>Book a call</a>
+            <a href={whatsapp}>WhatsApp</a>
+          </div>
+          <ThemeToggle />
+        </div>
       </nav>
       <Link className="at-pill at-talk" href="/contact">
         Let’s talk <ArrowUpRight aria-hidden />

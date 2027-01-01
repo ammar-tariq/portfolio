@@ -15,6 +15,7 @@ import { appThemes } from "@/data/app-themes";
 import "@/components/midnight/hero.css";
 import "@/components/midnight/folio.css";
 import "@/components/midnight/app-theme.css";
+import "@/components/midnight/glass.css";
 
 const screens = [
   {
@@ -70,7 +71,7 @@ export function SiteShell({
         Skip to main content
       </a>
       <div className="midnight at-bar">
-        <Header name={profile.name} />
+        <Header name={profile.name} calendar={social.calendly} whatsapp={social.whatsapp} />
       </div>
       <main>
         <Midnight
@@ -92,11 +93,13 @@ export function SiteShell({
             <div>
               <span className="folio-label">Get in touch</span>
               <h2>Let’s talk.</h2>
+              <p>Tell me what you’re building or what needs fixing. I’ll reply by email.</p>
             </div>
             <div className="folio-links">
               <Link className="folio-button" href="/contact?intent=build">
                 Start a project <ArrowUpRight aria-hidden />
               </Link>
+              <a href={social.calendly}>Book a call</a>
               <Link href="/contact?intent=role">Discuss a role</Link>
             </div>
           </div>

@@ -18,7 +18,7 @@ export function Hero({ profile }: { profile: Profile }) {
         </h1>
         <h2>Senior full-stack engineer</h2>
         <p>{clientOffer.heroIntro}</p>
-        <Actions />
+        <Actions secondary="See my work" next="/work" />
       </div>
       <Sculpture />
     </section>

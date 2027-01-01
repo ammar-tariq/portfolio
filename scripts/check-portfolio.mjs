@@ -142,7 +142,7 @@ try {
   await page.waitForTimeout(320);
   assert.equal(reports.filter((r) => !r.event).length, 1);
   assert.ok(page.url().includes("utm_source=email"));
-  await page.locator(".at-hero .at-secondary").click();
+  await page.locator(".about-me a[href='/engineering']").click();
   await page.waitForURL(base + "/engineering");
   await page.locator(".at-detail a").first().click();
   await page.waitForURL(base + "/work/flagship-towing#engineering");
@@ -246,6 +246,18 @@ try {
   assert.equal(await page.locator("nav a[href='/engineering']").isVisible(), false);
   assert.equal(await page.locator(".midnight[data-motion]").getAttribute("data-motion"), "off");
   await page.locator(".at-hero .at-secondary").click();
+  await page.waitForURL(base + "/work");
+  // The demo passes one booking from the phone to the dashboard and back.
+  await page.goto(base + "/");
+  const demo = page.locator(".demo");
+  await demo.getByRole("radio", { name: /Open studio/ }).check();
+  await demo.getByRole("button", { name: "Book this class" }).click();
+  await demo.locator(".demo-new").getByText("Open studio, 9:00 pm").waitFor();
+  await demo.getByRole("button", { name: "Confirm" }).click();
+  await demo.getByText("Confirmed. See you tonight.").waitFor();
+  await demo.getByRole("button", { name: "Start again" }).click();
+  await demo.getByRole("button", { name: "Book this class" }).waitFor();
+  await page.locator(".about-me a[href='/engineering']").click();
   await page.waitForURL(base + "/engineering");
   await page.locator(".at-sub a[href='/resume']").click();
   await page.waitForURL(base + "/resume");
@@ -268,8 +280,8 @@ try {
       const overflow = await page.evaluate(() =>
         [...document.querySelectorAll("a,h1,h2,h3,p,button,label,select,textarea,summary")]
           .filter((n) => {
-            // This strip scrolls sideways inside its own box.
-            if (n.closest(".section-nav")) return false;
+            // These strips scroll sideways inside their own box.
+            if (n.closest(".section-nav, .tiles")) return false;
             const r = n.getBoundingClientRect();
             return r.width && (r.right > innerWidth + 2 || r.left < -2);
           })
