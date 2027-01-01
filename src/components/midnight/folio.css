@@ -612,48 +612,49 @@
 .folio-copy .inline-action {
   gap: 7px;
 }
-/* Section menu for long pages. It spans the window and sticks under the bar. */
+/* Section menu for long pages. It floats under the bar. */
 .section-nav {
   position: sticky;
-  top: 60px;
+  top: 84px;
   z-index: 20;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 24px;
-  background: var(--paper);
-  box-shadow:
-    0 0 0 100vmax var(--paper),
-    0 1px 0 100vmax var(--stroke);
-  clip-path: inset(0 -100vmax -1px);
-  border-bottom: 1px solid var(--stroke);
+  width: 100%;
+  margin-top: 18px;
+  padding: 5px;
+  border-radius: 99px;
   font-size: 15px;
   font-weight: 500;
-  transition: top 0.3s cubic-bezier(0.2, 0.75, 0.18, 1);
+  transition: top 0.4s cubic-bezier(0.2, 0.75, 0.18, 1);
 }
 .section-nav > div {
   position: relative;
   display: flex;
-  gap: 26px;
+  gap: 2px;
   overflow-x: auto;
   scrollbar-width: none;
+  border-radius: 99px;
 }
 .section-nav a {
   display: flex;
   align-items: center;
-  min-height: 50px;
+  min-height: 42px;
+  padding: 0 17px;
+  border-radius: 99px;
   white-space: nowrap;
 }
 .section-nav > div a {
-  color: var(--body);
+  color: var(--text);
 }
 .section-nav a:hover {
-  color: var(--text);
   text-decoration: none;
+  background: var(--drop);
 }
 .section-nav a[aria-current] {
-  color: var(--text);
-  box-shadow: inset 0 -2px var(--blue);
+  background: var(--drop);
+  box-shadow: var(--drop-rim);
 }
 .section-nav a:focus-visible {
   outline-offset: -3px;
@@ -924,7 +925,7 @@
     display: none;
   }
   [data-bar="away"] .section-nav {
-    top: 0;
+    top: 10px;
   }
   .proof {
     grid-template-columns: minmax(0, 1fr);

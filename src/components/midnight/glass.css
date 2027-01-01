@@ -1,0 +1,522 @@
+/*
+ * Liquid glass. Floating parts blur the page behind them. Cards only need a translucent fill,
+ * since the page behind them is already a soft gradient, which keeps long pages cheap to scroll.
+ */
+.folio {
+  --glass: light-dark(#ffffff94, #1b2747a1);
+  --glass-float: light-dark(#ffffffb0, #0f1830b8);
+  --glass-rim: linear-gradient(
+    150deg,
+    light-dark(#fff, #ffffff85),
+    light-dark(#ffffff40, #ffffff14) 32%,
+    light-dark(#a9c2ee59, #ffffff0d) 62%,
+    light-dark(#fff, #ffffff4d)
+  );
+  --glass-depth:
+    inset 0 1px 1px light-dark(#fff, #ffffff2e), inset 0 -10px 22px -14px light-dark(#b9d0ff8c, #8fb2ff24),
+    0 0 0 1px light-dark(#10295b12, #0000004d), 0 18px 38px -22px light-dark(#12307066, #000000b3);
+  --drop: light-dark(#ffffffb8, #ffffff21);
+  --drop-rim:
+    inset 0 1px 1px light-dark(#fff, #ffffff47), inset 0 -3px 6px -3px light-dark(#8fb0f066, #ffffff1a),
+    0 2px 8px -2px light-dark(#12307033, #0006);
+  --frost: blur(18px) saturate(1.8);
+  /* Soft colour for the glass to pick up. It follows the app in view. */
+  background:
+    radial-gradient(46% 620px at 104% 660px, var(--mist-a), transparent),
+    radial-gradient(40% 560px at -6% 1180px, var(--mist-b), transparent),
+    radial-gradient(44% 600px at 100% 1900px, var(--mist-a), transparent), var(--paper);
+  background-size: 100% 2600px;
+  --mist-a: light-dark(
+    oklch(0.86 calc(0.085 * var(--c)) var(--h) / 0.75),
+    oklch(0.42 calc(0.14 * var(--c)) var(--h) / 0.42)
+  );
+  --mist-b: light-dark(
+    oklch(0.89 calc(0.07 * var(--c)) calc(var(--h2) + 32) / 0.7),
+    oklch(0.38 calc(0.13 * var(--c)) calc(var(--h2) + 32) / 0.4)
+  );
+}
+
+/* A bright rim that catches light at two corners. */
+:is(
+    .glass-lens,
+    .offers article,
+    .folio-copy details,
+    .proof,
+    .sent,
+    .section-nav,
+    .chat-launcher,
+    .free-check,
+    .demo,
+    .tile,
+    .midnight .at-detail:has(> .at-row)
+  ):after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  padding: 1px;
+  border-radius: inherit;
+  background: var(--glass-rim);
+  mask:
+    linear-gradient(#000 0 0) content-box exclude,
+    linear-gradient(#000 0 0);
+  pointer-events: none;
+}
+
+/* The header: one floating capsule. */
+.midnight.at-bar {
+  --bar-ink: light-dark(#0f1a35, #fff);
+  --bar-soft: light-dark(#26345a, #dbe5fb);
+  --bar-fill: var(--glass-float);
+  padding: 12px 16px 0;
+  pointer-events: none;
+}
+/* Over the dark top of the page the bar and its menu are dark glass in both themes. */
+html:not([data-tone="page"]) .midnight.at-bar {
+  --bar-fill: #0d152c8c;
+  color-scheme: dark;
+}
+.midnight.at-bar header {
+  width: min(100%, 1180px);
+  min-height: 60px;
+  margin: 0 auto;
+  padding: 0 9px 0 22px;
+  border-radius: 99px;
+  color: var(--bar-ink);
+  pointer-events: auto;
+  transition: color 0.3s;
+}
+.glass-lens {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  border-radius: inherit;
+  background: var(--bar-fill);
+  box-shadow: var(--glass-depth);
+  -webkit-backdrop-filter: var(--frost);
+  backdrop-filter: var(--frost);
+  pointer-events: none;
+  transition: background-color 0.3s;
+}
+.midnight.at-bar .at-logo svg {
+  color: light-dark(#2457df, #b4caff);
+}
+.midnight header nav {
+  position: relative;
+  display: flex;
+  align-items: center;
+  isolation: isolate;
+}
+.midnight header nav > a {
+  min-height: 42px;
+  padding: 0 18px;
+  border-radius: 99px;
+  color: var(--bar-soft);
+  font-size: 15px;
+  font-weight: 530;
+  letter-spacing: -0.018em;
+}
+.midnight header nav > a:is(:hover, [aria-current="page"]) {
+  color: var(--bar-ink);
+}
+.at-drop {
+  position: absolute;
+  z-index: -1;
+  top: 0;
+  left: 0;
+  width: var(--drop-w, 0);
+  height: 100%;
+  border-radius: 99px;
+  background: light-dark(#2457df1f, #ffffff21);
+  box-shadow:
+    inset 0 1px 1px light-dark(#ffffffe6, #ffffff5c),
+    inset 0 -3px 6px -3px light-dark(#ffffff80, #ffffff33);
+  opacity: var(--drop, 0);
+  transform: translateX(var(--drop-x, 0));
+  transition:
+    transform 0.45s cubic-bezier(0.3, 1.35, 0.5, 1),
+    width 0.45s cubic-bezier(0.3, 1.35, 0.5, 1),
+    opacity 0.25s;
+}
+.at-more,
+.at-dim,
+.midnight nav .glass-lens,
+.midnight nav a small,
+.midnight nav a > svg {
+  display: none;
+}
+.midnight .at-pill.at-talk {
+  min-height: 42px;
+  padding: 0 18px;
+  background: light-dark(var(--button, #2457df), #f3f7ff);
+  color: light-dark(var(--on-button, #fff), #0a1324);
+  box-shadow: inset 0 -4px 8px -4px light-dark(#ffffff66, #7fa2ee80);
+}
+
+@media (max-width: 620px) {
+  .midnight.at-bar {
+    padding: 10px 12px 0;
+  }
+  .midnight.at-bar header {
+    min-height: 58px;
+    padding: 0 7px 0 17px;
+    gap: 8px;
+  }
+  .midnight .at-pill.at-talk {
+    min-height: 40px;
+    padding: 0 14px;
+    font-size: 14px;
+  }
+  /* Two lines that fold into a cross. */
+  .midnight .at-menu {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    margin: 0;
+    border-radius: 50%;
+    background: color-mix(in srgb, var(--bar-ink) 12%, transparent);
+    box-shadow: inset 0 1px 1px #ffffff52;
+  }
+  .at-menu span,
+  .at-menu span:before {
+    display: block;
+    width: 18px;
+    height: 2px;
+    border-radius: 2px;
+    background: currentColor;
+    transition: transform 0.35s cubic-bezier(0.3, 1.3, 0.5, 1);
+  }
+  .at-menu span {
+    transform: translateY(-3.5px);
+  }
+  .at-menu span:before {
+    content: "";
+    transform: translateY(7px);
+  }
+  [data-open="true"] .at-menu span {
+    transform: rotate(45deg);
+  }
+  [data-open="true"] .at-menu span:before {
+    transform: rotate(-90deg);
+  }
+
+  /*
+   * Dims the page while the menu is open. It belongs to the page, not the window, because
+   * iPhone Safari stops fixed layers above its bottom bar and leaves a bright strip there.
+   */
+  .folio {
+    position: relative;
+  }
+  .at-dim {
+    display: block;
+    position: absolute;
+    z-index: 45;
+    inset: 0;
+    background: light-dark(#0b163373, #03060f99);
+    opacity: 0;
+    visibility: hidden;
+    transition:
+      opacity 0.3s,
+      visibility 0.3s;
+  }
+  .folio:has(header[data-open="true"]) > .at-dim {
+    opacity: 1;
+    visibility: visible;
+    /* In place at once, so a quick tap cannot pass through while it fades in. */
+    transition: opacity 0.3s;
+  }
+  /* Nearly solid while open, since there is more to read. */
+  html .midnight.at-bar:has([data-open="true"]) {
+    --bar-fill: light-dark(#f4f8ffd6, #111c38c7);
+  }
+  .midnight header nav {
+    position: absolute;
+    top: calc(100% + 10px);
+    left: 0;
+    right: 0;
+    flex-direction: column;
+    align-items: stretch;
+    max-height: calc(100dvh - 92px);
+    padding: 12px;
+    overflow: auto;
+    border-radius: 32px;
+    --lens-blur: 14px;
+    color: var(--bar-ink);
+    visibility: hidden;
+    transform: translateY(-14px) scale(0.94);
+    transform-origin: calc(100% - 28px) 0;
+    transition:
+      transform 0.42s cubic-bezier(0.25, 1.25, 0.45, 1),
+      visibility 0.2s;
+  }
+  .midnight header nav:not([data-expanded="true"]) > * {
+    opacity: 0;
+  }
+  .midnight header nav[data-expanded="true"] {
+    visibility: visible;
+    transform: none;
+  }
+  .midnight header nav .glass-lens {
+    display: block;
+  }
+  .midnight header nav .at-drop {
+    display: none;
+  }
+  .midnight header nav > a {
+    justify-content: space-between;
+    min-height: 66px;
+    padding: 10px 12px 10px 16px;
+    border-radius: 22px;
+    color: var(--bar-ink);
+    font-size: 23px;
+    font-weight: 560;
+    letter-spacing: -0.035em;
+    line-height: 1.15;
+  }
+  .midnight header nav > a[aria-current="page"],
+  .midnight header nav > a:active {
+    background: light-dark(#ffffffb3, #ffffff1a);
+    box-shadow: inset 0 1px 1px light-dark(#fff, #ffffff47);
+  }
+  .midnight header nav a small {
+    display: block;
+    margin-top: 4px;
+    color: var(--bar-soft);
+    font-size: 14px;
+    font-weight: 430;
+    letter-spacing: -0.01em;
+  }
+  .midnight header nav a > svg {
+    display: block;
+    color: var(--bar-soft);
+  }
+  .midnight header nav .at-more {
+    display: grid;
+    gap: 10px;
+    margin-top: 8px;
+    padding: 14px 4px 4px;
+    border-top: 1px solid light-dark(#1b3a7a26, #ffffff21);
+  }
+  .midnight .at-more .at-primary {
+    min-height: 52px;
+    font-size: 16px;
+  }
+  .midnight .at-more .at-primary svg {
+    color: inherit;
+  }
+  .at-more > div {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .midnight .at-more :is(div a, button) {
+    min-height: 48px;
+    border-radius: 99px;
+    color: var(--bar-ink);
+    background: light-dark(#ffffff9e, #ffffff17);
+    box-shadow:
+      inset 0 1px 1px light-dark(#fff, #ffffff47),
+      0 0 0 1px light-dark(#1b3a7a1f, #ffffff14);
+    font: 530 15px/1.2 var(--sans);
+    letter-spacing: -0.015em;
+    text-transform: none;
+  }
+}
+@media (max-width: 620px) and (prefers-reduced-motion: no-preference) {
+  .midnight header nav[data-expanded="true"] > :is(a, .at-more) {
+    animation: at-rise 0.45s cubic-bezier(0.16, 0.8, 0.24, 1) calc(var(--i) * 38ms + 60ms) backwards;
+  }
+}
+@keyframes at-rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+@media (max-width: 360px) {
+  .midnight .at-pill.at-talk svg {
+    display: none;
+  }
+}
+
+/* Controls on the dark top and the project spotlight. */
+.midnight :is(.at-secondary, .at-pause, .at-arrows button) {
+  -webkit-backdrop-filter: blur(10px) saturate(1.6);
+  backdrop-filter: blur(10px) saturate(1.6);
+}
+.midnight .at-pill.at-secondary {
+  background: linear-gradient(170deg, #ffffff2b, #ffffff0d 60%);
+  box-shadow:
+    inset 0 1px 1px #ffffff73,
+    inset 0 -6px 12px -8px #b9ceff80,
+    inset 0 0 0 1px #ffffff2b;
+}
+.midnight .at-pill.at-primary {
+  box-shadow:
+    inset 0 1px 1px #ffffff94,
+    inset 0 -8px 14px -8px #ffffff59,
+    inset 0 0 0 1px #ffffff26,
+    0 10px 30px -10px color-mix(in srgb, var(--accent) 75%, transparent);
+}
+.midnight .at-pause {
+  border-color: #ffffff2b;
+  box-shadow: inset 0 1px 1px #ffffff5c;
+}
+.midnight .at-arrows button {
+  border-color: transparent;
+  background: light-dark(#ffffff8c, #ffffff1f);
+  box-shadow: var(--drop-rim), 0 0 0 1px light-dark(#12307021, #ffffff1f);
+}
+.midnight .at-detail:has(> .at-row) {
+  position: relative;
+  padding: 24px 26px 12px;
+  border-radius: 30px;
+  color-scheme: dark;
+  background: linear-gradient(165deg, #ffffff1c, #ffffff08 55%, #ffffff12);
+  box-shadow: inset 0 1px 1px #ffffff2e;
+}
+
+/* Cards. */
+.folio-body :is(.offers article, .sent) {
+  position: relative;
+  border: 0;
+  border-radius: 26px;
+  background: var(--glass);
+  box-shadow: var(--glass-depth);
+}
+.folio-body .proof {
+  position: relative;
+  margin-top: 30px;
+  padding: clamp(24px, 3vw, 38px) clamp(20px, 3.4vw, 44px);
+  border: 0;
+  border-radius: 30px;
+  background: var(--glass);
+  box-shadow: var(--glass-depth);
+}
+.folio-copy details,
+.folio-copy details:first-child {
+  position: relative;
+  border: 0;
+  border-radius: 22px;
+  padding: 20px 24px;
+  background: var(--glass);
+  box-shadow: var(--glass-depth);
+}
+.folio-copy details + details {
+  margin-top: 10px;
+}
+.section-nav {
+  background: var(--glass-float);
+  box-shadow: var(--glass-depth);
+  -webkit-backdrop-filter: var(--frost);
+  backdrop-filter: var(--frost);
+}
+.folio-body .intent-tabs a:not([aria-current]) {
+  border-color: transparent;
+  background: var(--glass);
+  box-shadow: var(--drop-rim), 0 0 0 1px light-dark(#12307017, #ffffff1a);
+}
+.folio-body :is(input, select, textarea):not([type="checkbox"], [type="radio"]) {
+  background: light-dark(#ffffffb8, #0d162db3);
+  box-shadow: inset 0 2px 5px -2px light-dark(#12307029, #0008);
+}
+.folio-body .folio-button {
+  box-shadow:
+    inset 0 1px 1px #ffffff94,
+    inset 0 -8px 14px -8px #ffffff59,
+    0 12px 26px -14px var(--button, #2457df);
+}
+.chat-launcher {
+  background: #2457dfe0;
+  box-shadow:
+    inset 0 1px 1px #ffffffa6,
+    inset 0 -9px 16px -9px #ffffff73,
+    0 16px 32px -12px #0a1c46a6;
+  -webkit-backdrop-filter: blur(12px) saturate(1.8);
+  backdrop-filter: blur(12px) saturate(1.8);
+}
+@media (max-width: 560px) {
+  /* A shorter shadow, so it ends before Safari's bottom bar cuts it. */
+  .chat-launcher {
+    box-shadow:
+      inset 0 1px 1px #ffffffa6,
+      inset 0 -9px 16px -9px #ffffff73,
+      0 6px 12px -6px #0a1c4699;
+  }
+}
+@media (min-width: 561px) {
+  .chat-panel {
+    background: light-dark(#f7faffe0, #0c1429e0);
+    -webkit-backdrop-filter: blur(26px) saturate(1.7);
+    backdrop-filter: blur(26px) saturate(1.7);
+  }
+}
+.folio-footer .closing {
+  position: relative;
+}
+:is(.tile, .demo, .free-check) {
+  --glass-rim: linear-gradient(150deg, #ffffff9e, #ffffff1a 30%, #ffffff0d 65%, #ffffff66);
+}
+:is(.demo, .free-check) {
+  position: relative;
+}
+@media (max-width: 620px) {
+  .folio-body .proof {
+    margin-top: 22px;
+    padding: 8px 20px;
+    border-radius: 26px;
+  }
+  .folio-copy details,
+  .folio-copy details:first-child {
+    padding: 18px 20px;
+  }
+  .midnight .at-detail:has(> .at-row) {
+    padding: 20px 18px 8px;
+    border-radius: 26px;
+  }
+}
+
+/* Solid surfaces for people who ask for less transparency. */
+@media (prefers-reduced-transparency: reduce) {
+  .folio {
+    --glass: var(--panel);
+    --glass-float: var(--paper);
+  }
+  .glass-lens,
+  .section-nav,
+  .chat-launcher,
+  .chat-panel {
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
+  html:is([data-tone], :not([data-tone])) .midnight.at-bar:is(*, :has([data-open="true"])) {
+    --bar-fill: light-dark(#f4f8ff, #101a33);
+  }
+  .chat-launcher {
+    background: #2457df;
+  }
+  .chat-panel {
+    background: var(--paper);
+  }
+}
+@media (scripting: none) {
+  .midnight.at-bar header {
+    border-radius: 26px;
+    padding-block: 8px;
+  }
+  .midnight header nav > a {
+    padding: 0 8px;
+  }
+  .midnight header nav,
+  .midnight header nav:not([data-expanded="true"]) > a {
+    visibility: visible;
+    opacity: 1;
+    transform: none;
+  }
+  .midnight header nav > a :is(small, svg),
+  .midnight header nav .at-more {
+    display: none !important;
+  }
+}

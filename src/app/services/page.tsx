@@ -50,7 +50,7 @@ export default async function Services() {
       }
     >
       <JsonLd data={servicesPageJsonLd(content)} />
-      <Offers detail content={content} />
+      <Offers content={content} />
       <Section label="Planning a project" title="Choose a starting point">
         {specialistServices.map((service) => (
           <Link className="folio-row" key={service.slug} href={"/services/" + service.slug}>

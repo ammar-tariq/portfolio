@@ -5,11 +5,12 @@ import { JsonLd } from "@/components/seo/json-ld";
 import { HOME_TITLE, homeGraphJsonLd, routeMetadata } from "@/lib/seo";
 import { getSiteContent } from "@/lib/content";
 import { AboutMe } from "@/components/midnight/about-me";
-import { ProjectRow, Section } from "@/components/midnight/shared";
-import { showcaseThemes } from "@/components/midnight/phones";
-import { previewScreens } from "@/lib/project-media";
+import { Section } from "@/components/midnight/shared";
 import { publicProjects } from "@/lib/project-helpers";
-import { Offers, Questions } from "./offers";
+import { Gallery } from "./gallery";
+import { HomeOffers, Questions } from "./offers";
+import { ProductDemo } from "./product-demo";
+import "./home.css";
 
 export async function homeMetadata() {
   const content = await getSiteContent();
@@ -40,22 +41,13 @@ export async function HomePage() {
           <dd>{released.length}</dd>
         </div>
         <div>
-          <dt>Engineer across web, mobile and backend</dt>
-          <dd>1</dd>
+          <dt>Platforms I build for: web, iOS and Android</dt>
+          <dd>3</dd>
         </div>
       </dl>
-      <Offers content={content} />
-      <Section label="In production" title="More work">
-        {projects
-          .filter((p) => !showcaseThemes[p.slug] && previewScreens(p).length)
-          .slice(0, 3)
-          .map((p) => (
-            <ProjectRow key={p.slug} project={p} />
-          ))}
-        <Link className="inline-action" href="/work">
-          Browse all projects →
-        </Link>
-      </Section>
+      <Gallery content={content} />
+      <ProductDemo />
+      <HomeOffers />
       <Section label="How we work" title="From first call to launch">
         <ol className="steps">
           <li>
