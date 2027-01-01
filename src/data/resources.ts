@@ -40,6 +40,42 @@ export const specialistServices: Resource[] = [
     ],
   },
   {
+    slug: "ai-built-app-launch",
+    title: "Fix and launch your AI-built app",
+    description:
+      "Your app works in the preview but won’t deploy, or it breaks once real people use it. I take apps made with Lovable, Bolt, Replit, Cursor and similar tools and get them live.",
+    caseSlug: "flagship-towing",
+    intent: "repair",
+    sections: [
+      {
+        heading: "Show me where it stops",
+        body: "Send the preview link, the tool you used and the last thing you tried. If nothing is public yet, paste the error message or describe what you see. Leave out passwords, API keys and customer data.",
+      },
+      {
+        heading: "Find out why it only works in the preview",
+        body: "AI builders set up a lot for you, and some of it stays behind when the app moves. I read the code, run it in a clean environment and give you a list of what blocks the launch and what can wait.",
+        points: [
+          "Failed builds, missing settings and wrong environment variables",
+          "Sign-in redirects, emails and payment confirmations that still point to the preview",
+          "Keys visible in the browser, or a database that lets one user read another’s records",
+          "Fixes that keep coming undone each time you prompt the tool again",
+        ],
+      },
+      {
+        heading: "Keep what works",
+        body: "An AI-built app rarely needs to be thrown away. I keep the screens and features that do their job and repair the parts underneath. If one piece would cost more to fix than to rebuild, I’ll show you why and price both before you decide.",
+      },
+      {
+        heading: "Launch on accounts you own",
+        body: "Your app goes live on hosting, a database and a domain in your name. I test signup and the main task on the live version, and payments if you take them, then set up backups and error alerts. Mobile apps also go through App Store and Google Play review, where the final decision is Apple’s or Google’s.",
+      },
+      {
+        heading: "Carry on building",
+        body: "You can keep using your AI tool afterwards. I’ll leave the code in your repository with a separate test version and short notes on how to release, so a new prompt can’t break the app your customers are using.",
+      },
+    ],
+  },
+  {
     slug: "booking-and-membership-apps",
     title: "Booking and membership apps",
     description:

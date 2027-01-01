@@ -701,6 +701,10 @@
     border-color 0.25s,
     transform 0.3s cubic-bezier(0.2, 0.75, 0.18, 1);
 }
+/* An odd number of services would leave a gap beside the last one. */
+.offers article:last-child:nth-child(odd) {
+  grid-column: 1 / -1;
+}
 .offers article:hover {
   border-color: color-mix(in srgb, var(--blue) 55%, var(--stroke));
 }
