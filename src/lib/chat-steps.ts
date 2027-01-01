@@ -107,6 +107,9 @@ export function guessKind(text: string): Intent {
     return "role";
   if (/\b(crash\w*|bug\w*|broken|fix\w*|repair|existing|rejected|slow|update my|take over)\b/i.test(text))
     return "repair";
+  // Someone stuck on an app they made with an AI tool needs a repair, not a new build.
+  if (/\b(stuck|lovable|replit|vibe[- ]?cod\w*|(can[’']?t|cannot|won[’']?t|trouble|failed to) deploy\w*)\b/i.test(text))
+    return "repair";
   if (/\b(app|build|website|dashboard|platform|mvp|idea|booking\w*)\b/i.test(text)) return "build";
   return "other";
 }

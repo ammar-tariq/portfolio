@@ -32,6 +32,8 @@ export function Offers({ detail = false, content }: { detail?: boolean; content:
                   <p>{plan.note}</p>
                   {plan.id === "app-check" ? (
                     <Link href="/services#sample-check">See a sample check</Link>
+                  ) : plan.id === "ai-built-app" ? (
+                    <Link href="/services/ai-built-app-launch">How I get it from preview to live</Link>
                   ) : example ? (
                     <Link href={"/work/" + example.slug}>
                       {plan.example?.label} · {example.title}

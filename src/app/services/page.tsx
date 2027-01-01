@@ -32,6 +32,11 @@ export default async function Services() {
               <Row href="#web-app" title="Build for the web" hint="Web apps, dashboards and internal tools" />
               <Row href="#new-app" title="Build a mobile app" hint="iOS, Android, backend and launch" />
               <Row
+                href="#ai-built-app"
+                title="Finish an AI-built app"
+                hint="Deployment, bugs, security and store release"
+              />
+              <Row
                 href="#fix-and-improve"
                 title="Fix and improve"
                 hint="Takeover, repairs and new features"
