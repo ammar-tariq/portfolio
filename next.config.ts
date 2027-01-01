@@ -42,7 +42,9 @@ const nextConfig: NextConfig = {
         ],
       },
       {
-        source: "/_next/:path*",
+        // Keep build files out of search, but leave /_next/image indexable so app
+        // screenshots can appear in Google Images.
+        source: "/_next/static/:path*",
         headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }],
       },
       {
