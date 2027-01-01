@@ -5,7 +5,7 @@ Only items that cannot be finished in the repository. Search Console and Bing We
 ## Google
 
 - After this change is deployed, open URL Inspection for `https://ammartariq.com/` and `https://ammartariq.com/services`. Request indexing for `/services` (new) and for the homepage if the title or description changed.
-- Confirm the live homepage title is `iPhone & Android App Developer — Ammar Tariq`. Site content is cached for about two minutes after the settings update.
+- Confirm the live homepage title is `Full-Stack Developer — Ammar Tariq`. Site content is cached for about two minutes after the settings update.
 - If Google reporting is configured, verify the custom events in [the launch checks](portfolio-launch.md). Review `contact_sent` separately from clicks and `resume_print` separately from downloads.
 - FAQ rich results are often not shown for personal sites. The questions are on the page for people and crawlers either way.
 

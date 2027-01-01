@@ -20,28 +20,28 @@ const pages = new Map<string, Page>([
   [
     "home",
     {
-      title: "iPhone and Android app developer",
-      line: "Apps for payments, music, dating, smart lighting and more, with the dashboards behind them.",
+      title: "Full\u2011stack developer",
+      line: "Senior engineer with 8+ years of experience. Web, mobile and the backend behind both.",
       picture: "apps",
     },
   ],
   [
     "work",
-    { title: "Mobile app case studies", line: "Real apps, what I built and how they work.", picture: "apps" },
+    { title: "Web and mobile case studies", line: "Real products, what I built and how they work.", picture: "apps" },
   ],
   [
     "services",
     {
-      title: "Mobile app development and repair",
-      line: "A new app, a takeover or a free app check.",
+      title: "Web and mobile app development",
+      line: "A new product, a takeover or a free app check.",
       picture: "apps",
     },
   ],
   [
     "engineering",
     {
-      title: "Senior React Native & Full\u2011Stack Engineer",
-      line: "Apps, dashboards, APIs, work history and CV.",
+      title: "Senior Full\u2011Stack Engineer",
+      line: "Web, mobile, APIs, work history and CV.",
       picture: "stack",
     },
   ],
@@ -49,11 +49,11 @@ const pages = new Map<string, Page>([
     "about",
     {
       title: "Ammar Tariq",
-      line: "Mobile and full-stack engineer. I build the app, the dashboard and the API.",
+      line: "Full-stack engineer. I build for web and mobile, and the API behind both.",
       picture: "stack",
     },
   ],
-  ["resume", { title: "Resume", line: "Senior React Native and full-stack engineer.", picture: "stack" }],
+  ["resume", { title: "Resume", line: "Senior full-stack engineer.", picture: "stack" }],
   [
     "contact",
     {
@@ -74,7 +74,7 @@ for (const guide of guides)
 for (const service of specialistServices)
   pages.set("services/" + service.slug, {
     title: service.title,
-    line: "iPhone, Android and web dashboards.",
+    line: "Mobile apps, backends and web dashboards.",
     picture: "apps",
   });
 
@@ -250,7 +250,7 @@ export async function GET(_req: Request, { params }: { params: Promise<{ slug: s
           style={{
             display: "flex",
             marginTop: stack ? 12 : 22,
-            maxWidth: 800,
+            maxWidth: 700,
             fontSize: stack && title.length < 22 ? 92 : size,
             lineHeight: 1.06,
             letterSpacing: "-0.035em",

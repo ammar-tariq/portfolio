@@ -200,7 +200,7 @@ try {
       await field.fill(text);
       await field.press("Enter");
     };
-    await chat.getByRole("button", { name: "New app" }).click();
+    await chat.getByRole("button", { name: "New project" }).click();
     await say("Controlled chat test");
     await chat.getByRole("button", { name: "Later" }).click();
     await chat.getByRole("button", { name: "I’m not sure yet" }).click();

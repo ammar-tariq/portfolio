@@ -16,7 +16,7 @@ import { getSiteContent } from "@/lib/content";
 import { routeMetadata, siteUrlFrom } from "@/lib/seo";
 import { publicProjects } from "@/lib/project-helpers";
 
-const title = "Senior React Native & Full-Stack Engineer";
+const title = "Senior Full-Stack Engineer";
 
 export async function generateMetadata() {
   const content = await getSiteContent();
@@ -24,7 +24,7 @@ export async function generateMetadata() {
     title,
     description:
       content.profile.name +
-      "’s engineering portfolio. Explore React Native apps, React dashboards, Node.js APIs, technical decisions, work history, open source and CV.",
+      "’s engineering portfolio. Explore React and Next.js web apps, React Native apps, Node.js APIs, technical decisions, work history, open source and CV.",
     type: "profile",
     path: "/engineering",
   });
@@ -44,7 +44,7 @@ export default async function Engineering() {
         <Intro
           eyebrow={profile.name + " / " + profile.location}
           heading={title}
-          copy={"I build React Native apps, React dashboards and Node.js APIs. " + profile.availability + "."}
+          copy={"I build web apps in React and Next.js, mobile apps in React Native, and the Node.js APIs behind them. " + profile.availability + "."}
           aside={
             <>
               <h2>Engineering experience</h2>

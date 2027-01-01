@@ -19,13 +19,14 @@ export function skillNames(content: SiteContent) {
 // Capped so a stale/oversized topic list in the database can never balloon
 // the Person entity back into keyword-stuffing territory.
 const primaryTopics = [
-  "React Native full-stack engineering",
-  "React Native",
   "full-stack development",
+  "React",
+  "React Native",
   "TypeScript",
   "NestJS",
   "Node.js",
   "Expo",
+  "web development",
   "mobile app development",
 ];
 
@@ -122,7 +123,7 @@ export function personJsonLd(content: SiteContent) {
   };
 }
 
-export const HOME_TITLE = "iPhone & Android App Developer";
+export const HOME_TITLE = "Full-Stack Developer";
 
 export function websiteJsonLd(content: SiteContent) {
   const siteUrl = siteUrlFrom(content);
@@ -142,17 +143,18 @@ export function professionalServiceJsonLd(content: SiteContent) {
   return {
     "@type": "Service",
     "@id": `${siteUrl}/#services`,
-    name: `${content.profile.name} — Mobile App Development and Repair`,
+    name: `${content.profile.name} — Web and Mobile App Development`,
     url: siteUrl + "/services",
     description: content.seo.description,
     image: content.seo.defaultOgImage ?? siteUrl + shareCardPath("/"),
     areaServed: "Worldwide",
     serviceType: [
-      "React Native development",
+      "Full-stack development",
+      "Web app development",
       "React development",
+      "React Native development",
       "Node.js development",
       "TypeScript development",
-      "Full-stack development",
       "Mobile app development",
       "Backend and API development",
       "AI and LLM integration",

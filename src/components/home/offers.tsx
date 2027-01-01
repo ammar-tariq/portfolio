@@ -13,8 +13,8 @@ export function Offers({ detail = false, content }: { detail?: boolean; content:
       <span className="folio-label">Services</span>
       <h2>What do you need?</h2>
       <div>
-        {[...clientPackages].reverse().map((plan, i) => {
-          const example = projects.find((p) => p.slug === ["flagship-towing", "soundseen"][i]);
+        {clientPackages.map((plan, i) => {
+          const example = projects.find((p) => p.slug === plan.example?.slug);
           return (
             <article id={plan.id} key={plan.id}>
               <span className="folio-label">
@@ -29,32 +29,21 @@ export function Offers({ detail = false, content }: { detail?: boolean; content:
                       <li key={s}>{s}</li>
                     ))}
                   </ul>
-                  <p>
-                    {
-                      [
-                        "Store fees, hosting and ongoing support are separate costs.",
-                        "I’ll confirm access, scope and release risks before quoting changes.",
-                        "The free check covers a public customer journey. It excludes code review and fixes.",
-                      ][i]
-                    }
-                  </p>
-                  {i === 2 ? (
+                  <p>{plan.note}</p>
+                  {plan.id === "app-check" ? (
                     <Link href="/services#sample-check">See a sample check</Link>
                   ) : example ? (
                     <Link href={"/work/" + example.slug}>
-                      {["Membership flow", "Example of a payment flow"][i]} · {example.title}
+                      {plan.example?.label} · {example.title}
                     </Link>
                   ) : null}
                 </>
               )}
               <Link
                 className="service-link"
-                href={detail ? "/contact?intent=" + (i ? "repair" : "build") : "/services#" + plan.id}
+                href={detail ? "/contact?intent=" + plan.intent : "/services#" + plan.id}
               >
-                {detail
-                  ? ["Start a project", "Discuss a fix", "Request a free check"][i]
-                  : "See what’s included"}{" "}
-                <ArrowUpRight size={16} aria-hidden />
+                {detail ? plan.action : "See what’s included"} <ArrowUpRight size={16} aria-hidden />
               </Link>
             </article>
           );

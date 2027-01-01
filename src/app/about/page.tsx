@@ -13,7 +13,7 @@ export async function generateMetadata() {
     description:
       "Meet " +
       c.profile.name +
-      ", a mobile and full-stack engineer in " +
+      ", a full-stack engineer in " +
       c.profile.location +
       ". Learn how I collaborate with clients and development teams.",
     path: "/about",
@@ -29,16 +29,16 @@ export default async function About() {
         <Intro
           heading={"Hi, I’m " + profile.firstName + "."}
           copy={
-            "I’m a mobile and full-stack engineer in " +
+            "I’m a full-stack engineer in " +
             profile.location +
-            ". I like working on both sides of a product. When a customer taps a button on their phone, someone on the team often needs to act on that request."
+            ". I like working on both sides of a product. What a customer does on the web or in an app usually becomes work for someone on the team, and I build for both."
           }
           aside={
             <>
               <h2>Explore my work</h2>
               <Row href="/work" title="Client work" hint="Apps, dashboards and product decisions" />
               <Row href="/engineering" title="Engineering" hint="My role, code and experience" />
-              <Row href="/services" title="Services" hint="New apps, repairs and handover" />
+              <Row href="/services" title="Services" hint="Web, mobile, repairs and handover" />
             </>
           }
         >
@@ -53,7 +53,7 @@ export default async function About() {
           with teams on TypeScript standards.
         </p>
         <p>
-          Today I work across React Native, React and Node.js. I focus on turning business rules into screens
+          Today I work across React, Next.js, React Native and Node.js. I focus on turning business rules into screens
           people can use without a manual.
         </p>
         <div className="folio-links">

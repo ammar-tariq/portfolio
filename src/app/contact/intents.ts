@@ -1,6 +1,6 @@
 export const intents = {
   build: {
-    label: "New app",
+    label: "New project",
     title: "Start a project",
     hint: "Tell me what you want a customer to do and how your team handles it today.",
     next: [
